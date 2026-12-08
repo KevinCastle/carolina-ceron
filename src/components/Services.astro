@@ -1,0 +1,188 @@
+---
+import Icon from './Icon.astro';
+import type { SiteContent } from '../lib/types';
+
+interface Props {
+  content: SiteContent['services'];
+}
+const { content } = Astro.props;
+const number = (i: number) => `N° ${String(i + 1).padStart(2, '0')}`;
+---
+<section id="servicios" class="services container" aria-labelledby="servicios-title">
+  <div class="head">
+    <div class="head-title">
+      <span class="eyebrow">{content.eyebrow}</span>
+      <h2 id="servicios-title" class="h2">
+        {content.title} <span class="title-note hand">{content.titleNote}</span>
+      </h2>
+    </div>
+    <p class="head-lead">{content.lead}</p>
+    <span class="swipe-hint">{content.swipeHint}</span>
+  </div>
+
+  <div class="grid rail">
+    {content.items.map((item, i) => (
+      <article class:list={['card', `card--${item.variant}`]}>
+        <span class="card-icon"><Icon name={item.icon} size={item.variant === 'dark' ? 230 : item.variant === 'wide' ? 72 : item.variant === 'lime' ? 120 : 84} strokeWidth={item.variant === 'dark' ? 1.6 : 2} /></span>
+        <div class="card-body">
+          <span class="card-num">{number(i)}</span>
+          <h3 class="card-title">{item.title}</h3>
+          <p class="card-text">{item.text}</p>
+        </div>
+        {item.note && <span class="card-note hand">{item.note}</span>}
+        <span class="card-price">{item.price}</span>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .services { padding-top: 128px; padding-bottom: 112px; display: flex; flex-direction: column; gap: 56px; }
+
+  .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; }
+  .head-title { display: flex; flex-direction: column; gap: 14px; max-width: 680px; }
+  .title-note {
+    font-weight: 700;
+    font-stretch: 100%;
+    font-size: 0.5em;
+    letter-spacing: 0;
+    color: var(--leaf-600);
+    display: inline-block;
+    transform: rotate(-6deg) translateY(-12px);
+  }
+  .head-lead { font-size: 17px; color: var(--ink-muted); max-width: 380px; }
+
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+
+  .card {
+    border-radius: var(--radius-card);
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    overflow: clip;
+    grid-column: span 4;
+  }
+  .card-body { display: flex; flex-direction: column; gap: 12px; flex-grow: 1; position: relative; z-index: 1; }
+  .card-num { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em; color: var(--ink-muted); }
+  .card-title { font-family: var(--font-display); font-weight: 800; font-stretch: 85%; font-size: 30px; line-height: 1; letter-spacing: -0.02em; }
+  .card-text { font-size: 15px; color: var(--ink-body); flex-grow: 1; }
+  .card-icon { display: flex; }
+  .card-price {
+    align-self: flex-start;
+    border: 1.5px dashed currentColor;
+    border-radius: var(--radius-pill);
+    padding: 6px 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .card-icon :global(.icon-mask) { fill: var(--moss-900); }
+
+  /* N° 01 — destacado oscuro */
+  .card--dark {
+    grid-column: span 7;
+    background: var(--moss-900);
+    color: var(--paper);
+    padding: 36px;
+    min-height: 340px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 1fr auto;
+    column-gap: 24px;
+  }
+  .card--dark .card-body { grid-column: 1; grid-row: 1; }
+  .card--dark .card-price { grid-column: 1; grid-row: 2; color: var(--lime-300); transform: rotate(-3deg); }
+  .card--dark .card-icon { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin: 0 -20px -24px 0; color: var(--lime-300); }
+  .card--dark .card-num { color: var(--lime-300); }
+  .card--dark .card-title { font-size: 40px; max-width: 280px; }
+  .card--dark .card-text { font-size: 16px; color: var(--on-dark-muted); max-width: 330px; }
+
+  /* N° 02 — lima */
+  .card--lime { grid-column: span 5; background: var(--lime-300); color: var(--moss-900); padding: 36px; }
+  .card--lime .card-icon { position: absolute; right: 18px; top: 18px; }
+  .card--lime .card-num { color: var(--moss-900); }
+  .card--lime .card-title { font-size: 34px; margin-top: 64px; max-width: 260px; }
+  .card--lime .card-text { font-size: 16px; color: var(--ink-on-lime); }
+  .card--lime .card-price { transform: rotate(2deg); }
+
+  .card--sand { background: var(--sand); color: var(--moss-900); }
+  .card--sand .card-price,
+  .card--outline .card-price,
+  .card--leaf .card-price {
+    border: 0;
+    border-top: 1px solid var(--sand-line);
+    border-radius: 0;
+    padding: 12px 0 0;
+    align-self: stretch;
+  }
+  .card--outline { background: var(--white); color: var(--moss-900); border: 1.5px solid var(--moss-900); }
+  .card--outline .card-price { border-top-color: var(--border); }
+  .card--leaf { background: var(--leaf-600); color: var(--paper); }
+  .card--leaf .card-icon,
+  .card--leaf .card-num { color: var(--lime-300); }
+  .card--leaf .card-text { color: var(--on-leaf); }
+  .card--leaf .card-price { border-top-color: var(--leaf-line); }
+
+  /* N° 06 — franja ancha */
+  .card--wide {
+    grid-column: span 12;
+    background: var(--white);
+    color: var(--moss-900);
+    border: 1.5px solid var(--moss-900);
+    padding: 28px 36px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px 36px;
+  }
+  .card--wide .card-body { flex: 1 1 360px; gap: 4px; }
+  .card--wide .card-title { line-height: 1.05; }
+  .card--wide .card-note { font-size: 26px; color: var(--leaf-600); transform: rotate(-3deg); }
+  .card--wide .card-price { align-self: center; }
+
+  @media (max-width: 1100px) and (min-width: 861px) {
+    .card--dark, .card--lime { grid-column: span 6; }
+    .card--sand, .card--outline, .card--leaf { grid-column: span 4; }
+  }
+
+  @media (max-width: 860px) {
+    .services { padding-top: 80px; padding-bottom: 64px; gap: 20px; }
+    .head { flex-direction: row; align-items: flex-end; gap: 12px; }
+    .head-title { gap: 12px; }
+    .title-note { display: block; font-size: 24px; transform: rotate(-3deg); margin-top: 10px; width: fit-content; }
+    .head-lead { display: none; }
+
+    .grid { display: flex; padding-top: 8px; }
+    .card,
+    .card--dark,
+    .card--lime,
+    .card--wide {
+      width: 290px;
+      min-height: 380px;
+      padding: 26px;
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .card .card-icon,
+    .card--dark .card-icon,
+    .card--lime .card-icon { position: static; margin: 0; order: -1; align-self: flex-start; }
+    .card .card-icon :global(svg) { width: 96px; height: 96px; }
+    .card-title,
+    .card--dark .card-title,
+    .card--lime .card-title { font-size: 30px; margin: 0; }
+    .card--dark .card-text,
+    .card--lime .card-text { font-size: 15px; }
+    .card .card-price,
+    .card--dark .card-price,
+    .card--wide .card-price { align-self: flex-start; transform: none; }
+    .card--wide .card-body { flex: 1 1 auto; gap: 12px; }
+    .card--wide .card-note { font-size: 22px; }
+  }
+</style>

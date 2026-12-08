@@ -1,0 +1,150 @@
+---
+import Icon from './Icon.astro';
+import { whatsappUrl } from '../lib/content';
+import type { SiteContent } from '../lib/types';
+
+interface Props {
+  content: SiteContent;
+}
+const { content } = Astro.props;
+const { brand, nav, contact } = content;
+---
+<nav aria-label={nav.ariaLabel} class="nav container">
+  <a href="#inicio" class="brand">
+    <span class="brand-mark"><Icon name="sprout" size={24} strokeWidth={1.8} /></span>
+    <span class="brand-text">
+      <span class="brand-name">{brand.name}</span>
+      <span class="brand-tag hand">{brand.tagline}</span>
+    </span>
+  </a>
+
+  <div class="nav-actions">
+    <a href={whatsappUrl(contact, false)} class="wa-pill" aria-label={contact.whatsappLabel}>
+      <Icon name="whatsapp" size={18} />
+      <span class="wa-label">{contact.whatsappLabel}</span>
+    </a>
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="nav-menu" data-open-label={nav.openMenu} data-close-label={nav.closeMenu} aria-label={nav.openMenu}>
+      <Icon name="menu" size={20} class="icon-open" />
+      <Icon name="close" size={20} class="icon-close" />
+    </button>
+  </div>
+
+  <ul id="nav-menu" class="nav-links" role="list">
+    {nav.links.map((link) => (
+      <li><a href={link.href}>{link.label}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const menu = document.getElementById('nav-menu');
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', (open ? toggle.dataset.closeLabel : toggle.dataset.openLabel) ?? '');
+      menu.classList.toggle('is-open', open);
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .nav {
+    position: relative;
+    z-index: 5;
+    padding-block: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 32px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--paper); }
+  .brand-mark {
+    width: 44px; height: 44px;
+    border-radius: var(--radius-pill);
+    background: var(--lime-300);
+    color: var(--moss-900);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-name { font-family: var(--font-display); font-weight: 800; font-size: 21px; letter-spacing: -0.01em; }
+  .brand-tag { font-size: 19px; color: var(--lime-300); }
+
+  .nav-actions { display: flex; align-items: center; gap: 8px; order: 3; }
+  .nav-links {
+    order: 2;
+    margin: 0 0 0 auto;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 30px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .nav-links a { display: block; color: var(--on-dark-nav); text-decoration: none; padding: 10px 0; }
+  .nav-links a:hover { color: var(--lime-300); }
+
+  .wa-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px;
+    color: var(--moss-900);
+    background: var(--lime-300);
+    text-decoration: none;
+    padding: 0 20px;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .menu-toggle {
+    display: none;
+    width: 44px; height: 44px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--moss-border);
+    background: transparent;
+    color: var(--paper);
+    align-items: center; justify-content: center;
+    padding: 0;
+    cursor: pointer;
+  }
+  .menu-toggle :global(.icon-close) { display: none; }
+  .menu-toggle[aria-expanded='true'] :global(.icon-open) { display: none; }
+  .menu-toggle[aria-expanded='true'] :global(.icon-close) { display: block; }
+
+  @media (max-width: 860px) {
+    .nav { padding-block: 16px; flex-wrap: wrap; }
+    .brand { gap: 10px; }
+    .brand-mark { width: 40px; height: 40px; }
+    .brand-name { font-size: 18px; }
+    .brand-tag { font-size: 17px; }
+    .nav-actions { order: 2; }
+    .wa-pill { width: 44px; padding: 0; justify-content: center; }
+    .wa-label { display: none; }
+    .menu-toggle { display: flex; }
+    .nav-links {
+      order: 3;
+      display: none;
+      flex-basis: 100%;
+      flex-direction: column;
+      gap: 0;
+      margin: 4px 0 0;
+      border-top: 1px solid var(--moss-line);
+      font-size: 18px;
+    }
+    .nav-links.is-open { display: flex; }
+    .nav-links li { border-bottom: 1px solid var(--moss-line); }
+    .nav-links a { padding: 14px 0; }
+  }
+</style>

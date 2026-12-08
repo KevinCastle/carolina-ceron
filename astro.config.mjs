@@ -1,0 +1,8 @@
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  i18n: {
+    locales: ['es'],
+    defaultLocale: 'es',
+  },
+});

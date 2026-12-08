@@ -1,0 +1,45 @@
+---
+import type { Photo } from '../lib/types';
+
+interface Props {
+  photo: Photo;
+  class?: string;
+}
+const { photo, class: className } = Astro.props;
+---
+<div class:list={['arch', className]}>
+  {photo.src ? (
+    <img src={photo.src} alt={photo.alt} loading="lazy" />
+  ) : (
+    <div class="arch-placeholder" role="img" aria-label={photo.alt}>
+      <span>{photo.placeholder}</span>
+    </div>
+  )}
+</div>
+
+<style>
+  .arch {
+    position: relative;
+    width: 100%;
+    border-radius: var(--radius-arch) var(--radius-arch) 28px 28px;
+    overflow: hidden;
+    background: var(--moss-700);
+  }
+  .arch img { width: 100%; height: 100%; object-fit: cover; }
+  .arch-placeholder {
+    width: 100%;
+    height: 100%;
+    border: 2px dashed var(--moss-dash);
+    border-radius: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .arch-placeholder span {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--on-dark-muted);
+  }
+</style>

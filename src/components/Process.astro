@@ -1,0 +1,109 @@
+---
+import type { SiteContent } from '../lib/types';
+
+interface Props {
+  content: SiteContent['process'];
+}
+const { content } = Astro.props;
+---
+<section id="proceso" class="process" aria-labelledby="proceso-title">
+  <div class="container inner">
+    <div class="head">
+      <span class="eyebrow">{content.eyebrow}</span>
+      <h2 id="proceso-title" class="h2">{content.title}</h2>
+    </div>
+
+    <div class="growth" aria-hidden="true">
+      <div class="plant">
+        <svg width="120" height="80" viewBox="0 0 120 80"><ellipse cx="60" cy="68" rx="14" ry="9" class="fill" /><path d="M60 59 C 60 54 62 51 66 49" /></svg>
+      </div>
+      <div class="plant">
+        <svg width="120" height="130" viewBox="0 0 120 130"><path d="M60 130 V64" /><path d="M60 82 C 60 64 46 54 28 54 C 28 72 42 82 60 82 Z" class="fill" /><path d="M60 74 C 60 56 74 44 92 44 C 92 62 78 74 60 74 Z" class="fill" /></svg>
+      </div>
+      <div class="plant">
+        <svg width="170" height="200" viewBox="0 0 170 200"><path d="M85 200 V40" /><path d="M85 150 C 85 124 64 110 36 110 C 36 136 58 150 85 150 Z" class="fill" /><path d="M85 136 C 85 110 108 94 136 94 C 136 120 112 136 85 136 Z" class="fill" /><path d="M85 100 C 85 76 66 62 42 62 C 42 86 62 100 85 100 Z" class="fill" /><path d="M85 88 C 85 64 104 50 128 50 C 128 74 108 88 85 88 Z" class="fill" /><path d="M85 52 C 85 34 76 22 62 18 C 62 36 70 48 85 52 Z" class="fill" /><path d="M85 48 C 85 30 94 18 108 14 C 108 32 100 44 85 48 Z" class="fill" /></svg>
+      </div>
+    </div>
+
+    <ol class="steps" role="list">
+      {content.steps.map((step, i) => (
+        <li class="step">
+          <span class="step-dot hand" aria-hidden="true">{i + 1}</span>
+          <span class="step-num hand">{i + 1}.</span>
+          <div class="step-body">
+            <h3 class="step-title">{step.title}</h3>
+            <p class="step-text">{step.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process { background: var(--sand); }
+  .inner { padding-top: 112px; padding-bottom: 112px; display: flex; flex-direction: column; gap: 56px; }
+  .head { display: flex; flex-direction: column; gap: 14px; text-align: center; align-items: center; }
+
+  .growth {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    border-bottom: 3px solid var(--moss-900);
+    padding: 0 40px;
+  }
+  .plant { display: flex; justify-content: center; }
+  .plant svg { fill: none; stroke: var(--moss-900); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  .plant .fill { fill: var(--lime-300); }
+
+  .steps {
+    margin: 0;
+    padding: 0 20px;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+  }
+  .step { display: flex; flex-direction: column; gap: 8px; text-align: center; align-items: center; }
+  .step-dot { display: none; }
+  .step-body { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .step-num { font-weight: 700; font-size: 44px; line-height: 1; color: var(--leaf-600); }
+  .step-title { font-family: var(--font-display); font-weight: 800; font-stretch: 85%; font-size: 28px; line-height: 1.05; }
+  .step-text { font-size: 15px; color: var(--ink-body); max-width: 300px; }
+
+  @media (max-width: 860px) {
+    .inner { padding-top: 72px; padding-bottom: 72px; gap: 32px; }
+    .head { text-align: left; align-items: flex-start; gap: 12px; }
+    .growth { display: none; }
+
+    .steps { grid-template-columns: 1fr; gap: 0; padding: 0; border-left: 3px solid var(--moss-900); margin-left: 30px; }
+    .step {
+      flex-direction: row;
+      text-align: left;
+      align-items: flex-start;
+      gap: 14px;
+      margin-left: -31px;
+      padding-bottom: 28px;
+    }
+    .step:last-child { padding-bottom: 0; }
+    .step-dot {
+      display: block;
+      flex: 0 0 auto;
+      width: 58px; height: 58px;
+      border-radius: var(--radius-pill);
+      background: var(--paper);
+      border: 2px solid var(--moss-900);
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 32px;
+      line-height: 1;
+      color: var(--leaf-600);
+    }
+    .step-dot { display: flex; }
+    .step:last-child .step-dot { background: var(--lime-300); color: var(--moss-900); }
+    .step-num { display: none; }
+    .step-body { align-items: flex-start; gap: 4px; padding-top: 6px; }
+    .step-title { font-size: 24px; }
+  }
+</style>

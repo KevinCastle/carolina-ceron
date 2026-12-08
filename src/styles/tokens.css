@@ -1,0 +1,95 @@
+/* Caro · Agronomía — design system tokens (from the Claude Design system) */
+:root, [data-theme="musgo"] {
+  --moss-900: #17321f;
+  --moss-700: #2a5136;
+  --moss-line: #3f6b4b;
+  --moss-border: #5e8a68;
+  --moss-dash: #6e9b72;
+  --leaf-600: #2e6b3f;
+  --leaf-line: #4f8a5e;
+  --lime-300: #d6ee6e;
+  --paper: #f1f4e8;
+  --sand: #e9dfc7;
+  --sand-line: #c9bb97;
+  --white: #ffffff;
+  --photo-before: #d9d2bc;
+  --photo-after: #bfd6a8;
+  --ink-muted: #4c5a4e;
+  --ink-body: #3e4b40;
+  --ink-on-lime: #2c4733;
+  --on-dark-muted: #c9d6c4;
+  --on-dark-nav: #dce6d2;
+  --on-leaf: #d7e3d1;
+  --border: #d5dccb;
+  --dot: #a9b7a3;
+}
+[data-theme="arcilla"] {
+  --moss-900: #3a1f14;
+  --moss-700: #5a3324;
+  --moss-line: #6b4231;
+  --moss-border: #8c5a42;
+  --moss-dash: #a06c52;
+  --leaf-600: #9e4523;
+  --leaf-line: #c06440;
+  --lime-300: #f2b56b;
+  --paper: #f7f0e6;
+  --sand: #ead9c2;
+  --sand-line: #cdb596;
+  --white: #ffffff;
+  --photo-before: #dccdb6;
+  --photo-after: #e8c29a;
+  --ink-muted: #6a5245;
+  --ink-body: #5a4339;
+  --ink-on-lime: #5a3324;
+  --on-dark-muted: #e3cfc0;
+  --on-dark-nav: #eadbcf;
+  --on-leaf: #fbe6da;
+  --border: #e2d3c2;
+  --dot: #c4ae9d;
+}
+[data-theme="tierra"] {
+  --moss-900: #17321f;
+  --moss-700: #2a5136;
+  --moss-line: #3f6b4b;
+  --moss-border: #5e8a68;
+  --moss-dash: #6e9b72;
+  --leaf-600: #2e6b3f;
+  --leaf-line: #4f8a5e;
+  --lime-300: #d4a55a;
+  --paper: #f1f4e8;
+  --sand: #e9dfc7;
+  --sand-line: #c9bb97;
+  --white: #ffffff;
+  --photo-before: #d9d2bc;
+  --photo-after: #bfd6a8;
+  --ink-muted: #4c5a4e;
+  --ink-body: #3e4b40;
+  --ink-on-lime: #4a3a1e;
+  --on-dark-muted: #c9d6c4;
+  --on-dark-nav: #dce6d2;
+  --on-leaf: #d7e3d1;
+  --border: #d5dccb;
+  --dot: #a9b7a3;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-section: 112px;
+  --radius-tag: 4px;
+  --radius-label: 6px;
+  --radius-card: 28px;
+  --radius-arch: 210px;
+  --radius-pill: 999px;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}

@@ -1,0 +1,36 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import type { SiteContent } from '../lib/types';
+
+interface Props {
+  content: SiteContent;
+  lang?: string;
+}
+const { content, lang = 'es' } = Astro.props;
+const { meta } = content;
+---
+<!doctype html>
+<html lang={lang} data-theme={meta.theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CL" />
+    <meta name="theme-color" content="#17321f" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

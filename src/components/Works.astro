@@ -1,0 +1,135 @@
+---
+import Icon from './Icon.astro';
+import type { SiteContent } from '../lib/types';
+
+interface Props {
+  content: SiteContent['works'];
+  instagramUrl: string;
+}
+const { content, instagramUrl } = Astro.props;
+
+const tilts = [-1.6, 1.2, -0.8, 1, -1.4, 1.6];
+const tapeTilts = [3, -4, -2, 4, 2, -3];
+---
+<section id="trabajos" class="works container" aria-labelledby="trabajos-title">
+  <div class="head">
+    <div class="head-title">
+      <span class="eyebrow">{content.eyebrow}</span>
+      <h2 id="trabajos-title" class="h2">{content.title}</h2>
+    </div>
+    <a href={instagramUrl} class="ig-link ig-link--top" rel="noopener">
+      <Icon name="instagram" size={20} strokeWidth={1.8} />
+      {content.instagramCta}
+    </a>
+    <span class="swipe-hint">{content.swipeHint}</span>
+  </div>
+
+  <div class="grid rail">
+    {content.items.map((work, i) => (
+      <article
+        class:list={['polaroid', { lifted: i % 3 === 1 }]}
+        style={`--tilt: ${tilts[i % tilts.length]}deg; --tape-tilt: ${tapeTilts[i % tapeTilts.length]}deg`}
+      >
+        <span class:list={['tape', { 'tape--sand': i % 2 === 1 }]} aria-hidden="true"></span>
+        <div class="photos">
+          <div class="photo photo--before">
+            {work.before
+              ? <img src={work.before} alt={`${content.beforeLabel}: ${work.title}`} loading="lazy" />
+              : <span class="sr-only">{content.beforeLabel}</span>}
+            <span class="tag tag--before" aria-hidden="true">{content.beforeLabel}</span>
+          </div>
+          <div class="photo photo--after">
+            {work.after
+              ? <img src={work.after} alt={`${content.afterLabel}: ${work.title}`} loading="lazy" />
+              : <span class="sr-only">{content.afterLabel}</span>}
+            <span class="tag tag--after" aria-hidden="true">{content.afterLabel}</span>
+          </div>
+        </div>
+        <span class="meta">{work.category} · {work.location}</span>
+        <h3 class="title hand">{work.title}</h3>
+      </article>
+    ))}
+  </div>
+
+  <a href={instagramUrl} class="ig-link ig-link--bottom" rel="noopener">
+    <Icon name="instagram" size={20} strokeWidth={1.8} />
+    {content.instagramCta}
+  </a>
+</section>
+
+<style>
+  .works { padding-top: 112px; padding-bottom: 112px; display: flex; flex-direction: column; gap: 64px; }
+  .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; }
+  .head-title { display: flex; flex-direction: column; gap: 14px; }
+
+  .ig-link {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 50px;
+    padding: 0 22px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--moss-900);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .ig-link--bottom { display: none; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px 36px; }
+
+  .polaroid {
+    background: var(--white);
+    padding: 14px 14px 20px;
+    border-radius: var(--radius-tag);
+    box-shadow: 0 10px 28px color-mix(in srgb, var(--moss-900) 14%, transparent);
+    transform: rotate(var(--tilt));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .polaroid.lifted { transform: rotate(var(--tilt)) translateY(18px); }
+  .tape {
+    position: absolute; top: -12px; left: 50%;
+    margin-left: -45px;
+    width: 90px; height: 24px;
+    background: color-mix(in srgb, var(--lime-300) 80%, transparent);
+    transform: rotate(var(--tape-tilt));
+  }
+  .tape--sand { background: color-mix(in srgb, var(--sand) 90%, transparent); }
+
+  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; height: 230px; }
+  .photo { position: relative; display: flex; align-items: flex-end; padding: 10px; overflow: hidden; }
+  .photo--before { background: var(--photo-before); }
+  .photo--after { background: var(--photo-after); }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tag {
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: var(--radius-tag);
+  }
+  .tag--before { background: var(--moss-900); color: var(--paper); }
+  .tag--after { background: var(--lime-300); color: var(--moss-900); }
+
+  .meta { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+  .title { font-weight: 700; font-size: 30px; line-height: 1; }
+
+  @media (max-width: 860px) {
+    .works { padding-top: 72px; padding-bottom: 64px; gap: 16px; }
+    .head { flex-wrap: nowrap; gap: 12px; }
+    .head-title { gap: 12px; }
+    .ig-link--top { display: none; }
+    .ig-link--bottom { display: flex; min-height: 52px; margin-top: 8px; }
+    .grid { display: flex; gap: 18px; }
+    .polaroid { width: 270px; padding: 12px 12px 18px; gap: 10px; box-shadow: 0 8px 22px color-mix(in srgb, var(--moss-900) 14%, transparent); }
+    .polaroid.lifted { transform: rotate(var(--tilt)); }
+    .tape { width: 76px; height: 20px; margin-left: -38px; top: -10px; }
+    .photos { height: 200px; gap: 3px; }
+    .photo { padding: 8px; }
+    .tag { font-size: 10px; padding: 2px 6px; }
+    .meta { font-size: 10px; }
+    .title { font-size: 27px; }
+  }
+</style>

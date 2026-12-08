@@ -1,0 +1,116 @@
+---
+import Fern from './Fern.astro';
+import PhotoArch from './PhotoArch.astro';
+import { splitAccent } from '../lib/content';
+import type { SiteContent } from '../lib/types';
+
+interface Props {
+  content: SiteContent['about'];
+}
+const { content } = Astro.props;
+---
+<section id="sobre-mi" class="about on-dark" aria-labelledby="sobre-mi-title">
+  <Fern class="about-fern" short />
+  <div class="container inner">
+    <div class="visual">
+      <PhotoArch photo={content.photo} class="portrait" />
+      <span class="greeting hand" aria-hidden="true">{content.greeting}</span>
+    </div>
+
+    <div class="copy">
+      <span class="eyebrow">{content.eyebrow}</span>
+      <h2 id="sobre-mi-title" class="h2">
+        {content.titleLines.map((line) => (
+          <span class="line">
+            {splitAccent(line).map((part) => (part.accent ? <span class="accent">{part.text}</span> : part.text))}
+          </span>
+        ))}
+      </h2>
+      {content.paragraphs.map((p) => <p class="para">{p}</p>)}
+
+      <dl class="facts">
+        {content.facts.map((fact) => (
+          <div class="fact">
+            <dt>{fact.label}</dt>
+            <dd class:list={['hand', { italic: fact.italic }]}>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <span class="signature hand">{content.signature}</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about { background: var(--moss-900); color: var(--paper); position: relative; overflow: clip; }
+  .about :global(.about-fern) {
+    position: absolute;
+    width: 300px; height: 450px;
+    right: -60px; top: -40px;
+    transform: rotate(-160deg);
+    color: var(--leaf-600);
+  }
+  .inner {
+    position: relative;
+    padding-top: 120px;
+    padding-bottom: 120px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 72px;
+  }
+  .visual { flex: 1 1 380px; min-width: 0; position: relative; display: flex; justify-content: center; }
+  .visual :global(.portrait) { max-width: 400px; height: 500px; border-radius: 200px 200px 28px 28px; }
+  .greeting {
+    position: absolute; right: 0; top: 40px;
+    background: var(--lime-300);
+    color: var(--moss-900);
+    font-weight: 700;
+    font-size: 26px;
+    padding: 6px 18px;
+    border-radius: var(--radius-pill);
+    transform: rotate(8deg);
+  }
+
+  .copy { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .copy .eyebrow { color: var(--on-dark-muted); }
+  .line { display: block; }
+  .accent { color: var(--lime-300); }
+  .para { font-size: 18px; color: var(--on-dark-muted); }
+
+  .facts {
+    margin: 6px 0 0;
+    background: var(--paper);
+    color: var(--moss-900);
+    border-radius: var(--radius-label);
+    padding: 20px 22px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .fact { display: flex; flex-direction: column; gap: 2px; }
+  .fact dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+  .fact dd { margin: 0; font-size: 24px; line-height: 1.05; }
+  .fact dd.italic { font-style: italic; }
+
+  .signature { font-weight: 700; font-size: 44px; color: var(--lime-300); transform: rotate(-4deg); align-self: flex-start; }
+
+  @media (max-width: 860px) {
+    .about :global(.about-fern) { display: none; }
+    .inner { padding-top: 72px; padding-bottom: 72px; flex-direction: column; align-items: stretch; gap: 32px; }
+    .visual { flex: none; }
+    .visual :global(.portrait) { width: 260px; height: 320px; border-radius: 130px 130px 22px 22px; }
+    .greeting { right: 20px; top: 26px; font-size: 24px; padding: 4px 16px; }
+    .copy { flex: none; }
+    .copy .h2 { font-size: 44px; }
+    .copy .line { display: inline; }
+    .copy .line + .line::before { content: ' '; }
+    .para { font-size: 16px; }
+    .facts { grid-template-columns: 1fr; gap: 10px; padding: 16px 18px; }
+    .fact { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px dashed var(--dot); padding-bottom: 8px; }
+    .fact:last-child { border-bottom: 0; padding-bottom: 0; }
+    .fact dd { font-size: 22px; text-align: right; }
+    .signature { font-size: 38px; }
+  }
+</style>

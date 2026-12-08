@@ -1,0 +1,47 @@
+---
+interface Props {
+  items: string[];
+}
+const { items } = Astro.props;
+---
+<div class="ribbon" aria-hidden="true">
+  <div class="mq">
+    {[0, 1].map(() => (
+      <span class="group">
+        {items.map((item) => (<><span>{item}</span><span>✺</span></>))}
+      </span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .ribbon {
+    background: var(--lime-300);
+    color: var(--moss-900);
+    overflow: clip;
+    transform: rotate(-1.6deg);
+    margin: -34px -20px 0;
+    position: relative;
+    z-index: 2;
+    padding: 18px 0;
+    box-shadow: 0 6px 0 var(--moss-900);
+  }
+  .mq {
+    display: flex;
+    width: max-content;
+    animation: marquee 38s linear infinite;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 85%;
+    font-size: 30px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .group { display: flex; gap: 36px; padding-right: 36px; }
+
+  @media (max-width: 860px) {
+    .ribbon { transform: rotate(-2deg); margin-top: -26px; padding: 13px 0; box-shadow: 0 5px 0 var(--moss-900); }
+    .mq { font-size: 22px; animation-duration: 28s; }
+    .group { gap: 24px; padding-right: 24px; }
+  }
+</style>

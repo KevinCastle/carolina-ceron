@@ -1,0 +1,64 @@
+---
+type IconName =
+  | 'sprout' | 'whatsapp' | 'whatsapp-phone' | 'instagram' | 'mail' | 'pin' | 'menu' | 'close'
+  | 'diagnostico' | 'nutricion' | 'trasplantes' | 'mantencion' | 'huertos' | 'asesoria';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  strokeWidth?: number;
+  class?: string;
+}
+
+const { name, size = 24, strokeWidth = 2, class: className } = Astro.props;
+const viewBox = ['diagnostico'].includes(name) ? '0 0 120 120' : ['nutricion', 'trasplantes', 'mantencion', 'huertos', 'asesoria'].includes(name) ? '0 0 100 100' : '0 0 24 24';
+---
+<svg
+  width={size}
+  height={size}
+  viewBox={viewBox}
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  class={className}
+>
+  {name === 'sprout' && (<><path d="M12 21V11" /><path d="M12 13C12 8 8.5 5 4 5c0 4.5 3.5 8 8 8z" /><path d="M12 11c0-4 3-7 8-7 0 4-3 7-8 7z" /></>)}
+  {name === 'whatsapp' && <path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.2-4.6A9 9 0 1 1 21 12z" />}
+  {name === 'whatsapp-phone' && (<><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.2-4.6A9 9 0 1 1 21 12z" /><path d="M9 10.5c.5 2 2 3.5 4.5 4.5l1.2-1.2 2 1-.6 1.7c-3.6 0-7.6-4-7.6-7.6l1.7-.6 1 2z" /></>)}
+  {name === 'instagram' && (<><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r="0.6" /></>)}
+  {name === 'mail' && (<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>)}
+  {name === 'pin' && (<><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>)}
+  {name === 'menu' && <path d="M4 8h16M4 16h11" />}
+  {name === 'close' && <path d="M6 6l12 12M18 6L6 18" />}
+  {name === 'diagnostico' && (<>
+    <path d="M14 104 C 14 54, 44 22, 98 18 C 96 70, 66 102, 14 104 Z" />
+    <path d="M14 104 L 78 40" /><path d="M34 84 L 30 62" /><path d="M34 84 L 56 86" /><path d="M50 68 L 48 48" /><path d="M50 68 L 70 70" />
+    <circle cx="84" cy="80" r="17" class="icon-mask" /><circle cx="84" cy="80" r="11" /><path d="M96 92 L 112 108" stroke-width="4" />
+  </>)}
+  {name === 'nutricion' && (<>
+    <path d="M50 10 C 50 10 80 44 80 64 A 30 30 0 0 1 20 64 C 20 44 50 10 50 10 Z" />
+    <path d="M50 82 V60" /><path d="M50 66 C 50 58 44 54 37 54 C 37 61 43 66 50 66 Z" /><path d="M50 62 C 50 55 56 51 63 51 C 63 58 57 62 50 62 Z" />
+  </>)}
+  {name === 'trasplantes' && (<>
+    <path d="M26 58 H74 L68 92 H32 Z" /><path d="M22 58 H78" />
+    <path d="M50 58 V30" /><path d="M50 40 C 50 28 40 20 28 20 C 28 32 38 40 50 40 Z" /><path d="M50 34 C 50 22 60 14 72 14 C 72 26 62 34 50 34 Z" />
+    <path d="M50 72 C 46 78 42 80 38 84 M50 72 C 54 78 58 80 62 84 M50 72 V86" />
+  </>)}
+  {name === 'mantencion' && (<>
+    <circle cx="32" cy="76" r="11" /><circle cx="62" cy="80" r="11" />
+    <path d="M39 68 L 78 16" /><path d="M56 70 L 30 18" /><path d="M78 16 C 72 30 64 40 52 52" />
+    <path d="M84 52 C 84 44 78 40 72 40 C 72 47 77 52 84 52 Z" />
+  </>)}
+  {name === 'huertos' && (<>
+    <path d="M10 66 H90 V86 H10 Z" /><path d="M10 76 H90" />
+    <path d="M28 66 V48" /><path d="M28 54 C 28 46 22 42 16 42 C 16 49 21 54 28 54 Z" /><path d="M28 52 C 28 44 34 40 40 40 C 40 47 35 52 28 52 Z" />
+    <path d="M66 66 V34" /><path d="M66 46 C 66 34 56 28 46 28 C 46 40 55 46 66 46 Z" /><path d="M66 40 C 66 28 76 20 86 20 C 86 32 77 40 66 40 Z" />
+  </>)}
+  {name === 'asesoria' && (<>
+    <rect x="22" y="12" width="56" height="76" rx="6" /><path d="M22 26 H14 M22 42 H14 M22 58 H14 M22 74 H14" />
+    <path d="M38 34 H64 M38 46 H64 M38 58 H54" /><path d="M60 80 C 60 70 66 66 74 66 C 74 74 68 80 60 80 Z" />
+  </>)}
+</svg>
