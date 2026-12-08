@@ -28,10 +28,20 @@ const { content } = Astro.props;
     <ol class="steps" role="list">
       {content.steps.map((step, i) => (
         <li class="step">
-          <span class="step-dot hand" aria-hidden="true">{i + 1}</span>
+          <span class="step-dot" aria-hidden="true">
+            {i % 3 === 0 && (
+              <svg width="34" height="34" viewBox="0 0 120 80" stroke-width="3"><ellipse cx="60" cy="50" rx="22" ry="14" class="fill" /><path d="M60 36 C 60 28 64 22 72 18" /></svg>
+            )}
+            {i % 3 === 1 && (
+              <svg width="34" height="34" viewBox="0 0 120 130" stroke-width="5"><path d="M60 128 V64" /><path d="M60 82 C 60 64 46 54 28 54 C 28 72 42 82 60 82 Z" class="fill" /><path d="M60 74 C 60 56 74 44 92 44 C 92 62 78 74 60 74 Z" class="fill" /></svg>
+            )}
+            {i % 3 === 2 && (
+              <svg width="36" height="36" viewBox="0 0 170 200" stroke-width="7"><path d="M85 200 V40" /><path d="M85 150 C 85 124 64 110 36 110 C 36 136 58 150 85 150 Z" /><path d="M85 136 C 85 110 108 94 136 94 C 136 120 112 136 85 136 Z" /><path d="M85 100 C 85 76 66 62 42 62 C 42 86 62 100 85 100 Z" /><path d="M85 88 C 85 64 104 50 128 50 C 128 74 108 88 85 88 Z" /></svg>
+            )}
+          </span>
           <span class="step-num hand">{i + 1}.</span>
           <div class="step-body">
-            <h3 class="step-title">{step.title}</h3>
+            <h3 class="step-title"><span class="step-inline-num hand">{i + 1}.</span> {step.title}</h3>
             <p class="step-text">{step.text}</p>
           </div>
         </li>
@@ -66,6 +76,9 @@ const { content } = Astro.props;
   }
   .step { display: flex; flex-direction: column; gap: 8px; text-align: center; align-items: center; }
   .step-dot { display: none; }
+  .step-dot svg { fill: none; stroke: var(--moss-900); stroke-linecap: round; stroke-linejoin: round; }
+  .step-dot .fill { fill: var(--lime-300); }
+  .step-inline-num { display: none; color: var(--leaf-600); font-stretch: 100%; }
   .step-body { display: flex; flex-direction: column; gap: 8px; align-items: center; }
   .step-num { font-weight: 700; font-size: 44px; line-height: 1; color: var(--leaf-600); }
   .step-title { font-family: var(--font-display); font-weight: 800; font-stretch: 85%; font-size: 28px; line-height: 1.05; }
@@ -81,7 +94,7 @@ const { content } = Astro.props;
       flex-direction: row;
       text-align: left;
       align-items: flex-start;
-      gap: 14px;
+      gap: 18px;
       margin-left: -31px;
       padding-bottom: 28px;
     }
@@ -95,15 +108,12 @@ const { content } = Astro.props;
       border: 2px solid var(--moss-900);
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      font-size: 32px;
-      line-height: 1;
-      color: var(--leaf-600);
     }
     .step-dot { display: flex; }
-    .step:last-child .step-dot { background: var(--lime-300); color: var(--moss-900); }
+    .step:last-child .step-dot { background: var(--lime-300); }
     .step-num { display: none; }
-    .step-body { align-items: flex-start; gap: 4px; padding-top: 6px; }
+    .step-inline-num { display: inline; }
+    .step-body { align-items: flex-start; gap: 4px; padding-top: 4px; }
     .step-title { font-size: 24px; }
   }
 </style>
