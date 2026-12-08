@@ -2,7 +2,6 @@
 import Icon from './Icon.astro';
 import Fern from './Fern.astro';
 import Nav from './Nav.astro';
-import PhotoArch from './PhotoArch.astro';
 import { splitAccent, whatsappUrl } from '../lib/content';
 import type { SiteContent } from '../lib/types';
 
@@ -60,12 +59,24 @@ const lastLine = hero.titleLines.length - 1;
 
     <div class="hero-visual">
       <div class="blob" aria-hidden="true"></div>
-      <PhotoArch photo={hero.photo} class="hero-photo" />
+      <svg class="plant-illo" viewBox="0 0 300 420" aria-hidden="true">
+        <g transform="translate(14 0) scale(1.6 1.53)">
+          <path class="stem" d="M85 200 V40" />
+          <path class="leaf" d="M85 150 C 85 124 64 110 36 110 C 36 136 58 150 85 150 Z" />
+          <path class="leaf" d="M85 136 C 85 110 108 94 136 94 C 136 120 112 136 85 136 Z" />
+          <path class="leaf" d="M85 100 C 85 76 66 62 42 62 C 42 86 62 100 85 100 Z" />
+          <path class="leaf" d="M85 88 C 85 64 104 50 128 50 C 128 74 108 88 85 88 Z" />
+          <path class="leaf" d="M85 52 C 85 34 76 22 62 18 C 62 36 70 48 85 52 Z" />
+          <path class="leaf" d="M85 48 C 85 30 94 18 108 14 C 108 32 100 44 85 48 Z" />
+        </g>
+        <path class="pot" d="M90 328 H210 L196 412 H104 Z" />
+        <rect class="pot" x="78" y="300" width="144" height="28" rx="5" />
+      </svg>
 
       <div class="stamp spin" aria-hidden="true">
         <svg viewBox="0 0 120 120">
           <defs><path id="stamp-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs>
-          <text font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="2.4" fill="currentColor"><textPath href="#stamp-circle">{hero.stamp}</textPath></text>
+          <text font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor"><textPath href="#stamp-circle" textLength="274" lengthAdjust="spacing">{hero.stamp}</textPath></text>
           <path d="M60 74 V54 M60 58 C 60 50 54 46 47 46 C 47 53 53 58 60 58 Z M60 55 C 60 48 65 44 72 44 C 72 51 67 55 60 55 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
         </svg>
       </div>
@@ -165,12 +176,18 @@ const lastLine = hero.titleLines.length - 1;
   }
   .blob {
     position: absolute;
-    width: 360px; height: 360px;
+    width: min(380px, 92%);
+    aspect-ratio: 1;
     border-radius: var(--radius-pill);
     background: var(--leaf-600);
-    right: -20px; top: 0;
+    left: 50%; top: 4%;
+    transform: translateX(-50%);
   }
-  .hero-visual :global(.hero-photo) { max-width: 420px; height: 540px; }
+  .plant-illo { position: relative; display: block; width: 100%; max-width: 380px; height: auto; }
+  .plant-illo path, .plant-illo rect { vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  .stem { fill: none; stroke: var(--lime-300); stroke-width: 3; }
+  .leaf { fill: var(--lime-300); stroke: var(--moss-900); stroke-width: 2.5; }
+  .pot { fill: var(--moss-700); stroke: var(--lime-300); stroke-width: 3; }
 
   .stamp {
     position: absolute; left: 0; top: 0;
@@ -211,8 +228,28 @@ const lastLine = hero.titleLines.length - 1;
   .ficha-grid dt { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--ink-muted); padding-top: 2px; }
   .ficha-grid dd { margin: 0; font-size: 21px; line-height: 1; }
 
+  /* Tablet/escritorio angosto: se mantienen dos columnas con la ilustración más compacta. */
+  @media (min-width: 861px) and (max-width: 1107px) {
+    .hero-body { flex-wrap: nowrap; gap: 40px; padding-top: 40px; padding-bottom: 100px; }
+    .hero-copy { flex: 1 1 0; gap: 24px; }
+    .hero-title { font-size: clamp(56px, 7vw, 76px); }
+    .lead { font-size: 18px; }
+    .hand-note { font-size: 23px; }
+
+    .hero-visual { flex: 0 0 38%; padding: 24px 0; }
+    .stamp { width: 104px; height: 104px; left: -20px; top: 0; }
+    .ficha { width: 210px; right: -16px; bottom: 0; padding: 18px 16px 14px; }
+    .ficha-grid { grid-template-columns: 62px 1fr; }
+    .ficha-grid dd { font-size: 19px; }
+  }
+
   @media (max-width: 860px) {
-    .hero :global(.hero-fern) { display: none; }
+    .hero :global(.hero-fern) {
+      width: 200px; height: 300px;
+      left: auto; right: -70px;
+      top: 120px; bottom: auto;
+      transform: scaleX(-1) rotate(28deg);
+    }
     .hero-body { padding-top: 28px; padding-bottom: 84px; gap: 22px; flex-direction: column; align-items: stretch; }
     .hero-copy { flex: none; gap: 22px; }
     .badge { font-size: 11px; padding: 6px 12px; }
@@ -226,12 +263,10 @@ const lastLine = hero.titleLines.length - 1;
     .hand-note svg { display: none; }
     .hand-note span::before { content: '↑ '; }
 
-    .hero-visual { flex: none; padding: 10px 24px 28px; }
-    .blob { width: 230px; height: 230px; right: -40px; top: 0; }
-    .hero-visual :global(.hero-photo) { height: 380px; border-radius: 160px 160px 24px 24px; }
-    .stamp { width: 100px; height: 100px; left: -6px; top: -4px; }
-    .ficha { width: 200px; right: -4px; bottom: 0; padding: 16px 16px 14px; }
-    .ficha-grid { grid-template-columns: 58px 1fr; }
-    .ficha-grid dd { font-size: 19px; }
+    /* Móvil: sin ilustración; el sello va junto al título, sobre el helecho que entra desde la derecha. */
+    .hero-body { padding-bottom: 72px; }
+    .hero-visual { display: contents; }
+    .blob, .plant-illo, .ficha { display: none; }
+    .stamp { width: 84px; height: 84px; left: auto; right: 10%; top: 132px; }
   }
 </style>

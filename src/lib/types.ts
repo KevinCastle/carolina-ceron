@@ -60,7 +60,6 @@ export interface SiteContent {
     primaryCta: string;
     secondaryCta: string;
     handNote: string;
-    photo: Photo;
     stamp: string;
     card: { title: string; rows: LabeledValue[] };
   };
