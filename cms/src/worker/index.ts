@@ -34,6 +34,7 @@ import {
   type Actor,
   type Ctx,
 } from './content.ts'
+import { jardines } from './jardines.ts'
 import { mcpHandler } from './mcp.ts'
 import { authorize, oauthProvider } from './oauth.ts'
 import type { OAuthHelpers } from '@cloudflare/workers-oauth-provider'
@@ -428,6 +429,9 @@ admin.post('/media', async (c) => {
 })
 
 admin.get('/media', async (c) => c.json({ media: await listMedia(c.env.DB) }))
+
+// --- Planificador de jardines -------------------------------------------------
+admin.route('/jardines', jardines)
 
 app.route('/api/admin', admin)
 app.route('/authorize', authorize)

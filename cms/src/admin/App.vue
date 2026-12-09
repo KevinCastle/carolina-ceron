@@ -56,6 +56,11 @@ async function logout() {
         </RouterLink>
       </div>
 
+      <div class="nav-group">
+        <p class="nav-title">Trabajo</p>
+        <RouterLink to="/jardines" class="nav-link" :class="{ active: route.path.startsWith('/jardines') }">Jardines</RouterLink>
+      </div>
+
       <div class="nav-foot">
         <a v-if="session.site?.url" :href="session.site.url" target="_blank" rel="noopener" class="nav-link">
           Ver el sitio ↗
