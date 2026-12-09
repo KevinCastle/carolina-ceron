@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { money, num, type Calc, type ProjectData, type Settings, type ShopRow } from '../../shared/jardin.ts'
 import PlanCanvas from './PlanCanvas.vue'
+import PlantIcon from './PlantIcon.vue'
 
 const props = defineProps<{ data: ProjectData; settings: Settings; calc: Calc; num: number; siteName: string }>()
 const emit = defineEmits<{ price: [row: ShopRow, value: number | null] }>()
@@ -33,7 +34,7 @@ function onPrice(r: ShopRow, e: Event) {
 
     <div class="doc-plan" :style="{ aspectRatio: `${data.w + 2.6} / ${data.h + 2.6}` }"><PlanCanvas :data="data" :settings="settings" readonly /></div>
     <p class="legend">
-      <span v-for="r in calc.plantRows" :key="r.id"><i :style="{ background: r.col }" />{{ r.n }} × {{ r.q }}</span>
+      <span v-for="r in calc.plantRows" :key="r.id"><b class="code">{{ r.code }}</b><PlantIcon v-if="r.def" :def="r.def" :size="22" />{{ r.n }} × {{ r.q }}</span>
     </p>
 
     <h2>Mi trabajo</h2>
@@ -64,7 +65,7 @@ function onPrice(r: ShopRow, e: Event) {
         <tbody>
           <tr v-for="r in shop" :key="r.kind + r.id">
             <td data-l="">
-              <i v-if="r.col" class="sw" :style="{ background: r.col }" />{{ r.n }}
+              <b v-if="r.code" class="code">{{ r.code }}</b>{{ r.n }}
               <small v-if="r.sci"><i>{{ r.sci }}</i></small>
             </td>
             <td class="r" data-l="Cantidad">{{ qty(r) }}</td>
@@ -106,10 +107,10 @@ function onPrice(r: ShopRow, e: Event) {
 .doc-who { margin: 0; text-align: right; color: #4c5a4e; font-size: 0.95rem; }
 .doc-who b { color: #17321f; }
 .doc-plan { background: #f7f8f1; border-radius: 8px; }
-.legend { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; margin: 0.75rem 0 0.25rem; font-size: 0.875rem; }
+.legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.375rem 1rem; margin: 0.75rem 0 0.25rem; font-size: 0.875rem; }
 .legend span { display: inline-flex; align-items: center; gap: 0.375rem; white-space: nowrap; }
-.legend i, .sw { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: none; }
-.sw { margin-right: 0.375rem; }
+.code { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; margin-right: 0.375rem; border: 1.5px solid #17321f; border-radius: 999px; background: #fff; color: #17321f; font-size: 0.72rem; font-weight: 700; vertical-align: 1px; }
+.legend .code { margin-right: 0; }
 .doc h2 { font-size: 1.4rem; margin: 1.75rem 0 0.25rem; color: #17321f; }
 .doc-sub { margin: 0 0 0.625rem; color: #4c5a4e; font-size: 0.875rem; }
 table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
@@ -136,7 +137,7 @@ tfoot td { border: 0; font-weight: 600; }
   .doc { border: 0; box-shadow: none; padding: 0; }
   .no-print { display: none; }
   .only-print { display: inline; }
-  .doc-plan, .legend i, .sw { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc-plan, .legend svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   tr { break-inside: avoid; }
 }
 </style>

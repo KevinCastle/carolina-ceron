@@ -8,6 +8,7 @@ import {
 import { api, ApiError } from '../api.ts'
 import BudgetDoc from '../jardin/BudgetDoc.vue'
 import PlanCanvas, { type Mode, type Sel } from '../jardin/PlanCanvas.vue'
+import PlantIcon from '../jardin/PlantIcon.vue'
 import { garden, loadSettings, saveSettingsSoon } from '../jardin/settings.ts'
 import { session, toast } from '../store.ts'
 import { uploadImage } from '../upload.ts'
@@ -137,6 +138,8 @@ const armed = ref<string | null>(null)
 const zoneKind = ref<ZoneKind>('macizo')
 const q = ref('')
 const luzF = ref<Luz | 'todas'>('todas')
+const showNames = ref(localStorage.getItem('jardin-nombres') === '1')
+watch(showNames, (v) => localStorage.setItem('jardin-nombres', v ? '1' : '0'))
 
 const selObj = computed<Plant | Zone | null>(() => {
   const s = sel.value
@@ -323,9 +326,9 @@ const siteName = computed(() => session.site?.name ?? '')
             :class="{ on: mode === 'place' && armed === c.id }"
             @click="arm(c.id)"
           >
-            <span class="pdot-wrap"><span class="pdot" :style="{ background: c.col, width: Math.max(14, Math.min(30, 10 + c.d * 7)) + 'px', height: Math.max(14, Math.min(30, 10 + c.d * 7)) + 'px' }" /></span>
+            <PlantIcon :def="c" :size="32" />
             <span class="pname"><b>{{ c.n }}</b><small>{{ LUZ[c.luz] }} · {{ num(c.d) }} m</small></span>
-            <span class="pcount">{{ result.counts[c.id] ? '× ' + result.counts[c.id] : '' }}</span>
+            <span v-if="result.counts[c.id]" class="pcount"><b class="code">{{ result.codes.get(c.id) }}</b>× {{ result.counts[c.id] }}</span>
           </button>
           <p v-if="!palette.length" class="muted small">Ninguna planta coincide.</p>
           <RouterLink to="/jardines/catalogo" class="small jd-catlink">Editar catálogo</RouterLink>
@@ -343,6 +346,7 @@ const siteName = computed(() => session.site?.name ?? '')
             <button class="btn small" @click="duplicateSel">Duplicar</button>
             <button class="btn small danger" @click="removeSel">Borrar</button>
           </template>
+          <button class="btn small" :class="{ on: showNames }" :aria-pressed="showNames" @click="showNames = !showNames">Nombres</button>
           <button class="btn small" @click="canvas?.fit()">Encuadrar</button>
         </div>
         <div class="jd-canvas">
@@ -355,6 +359,7 @@ const siteName = computed(() => session.site?.name ?? '')
             :armed="armed"
             :zone-kind="zoneKind"
             :warn-ids="warnIds"
+            :show-names="showNames"
             @select="sel = $event"
             @commit="pushHist"
             @place="onPlace"
@@ -539,11 +544,10 @@ const siteName = computed(() => session.site?.name ?? '')
 .pitem { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 0.625rem; min-height: 50px; padding: 0.25rem 0.5rem; border: 1px solid transparent; border-radius: 10px; background: transparent; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
 .pitem:hover { background: var(--bg); }
 .pitem.on { background: var(--accent-soft); border-color: var(--accent); }
-.pdot-wrap { display: grid; place-items: center; }
-.pdot { border-radius: 50%; box-shadow: inset -3px -4px 0 rgb(0 0 0 / 0.18), inset 3px 3px 0 rgb(255 255 255 / 0.2); }
 .pname b { display: block; font-weight: 600; font-size: 0.95rem; line-height: 1.2; }
 .pname small { color: var(--muted); font-size: 0.8rem; }
-.pcount { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pcount { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.code { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border: 1.5px solid #17321f; border-radius: 999px; background: #fff; color: #17321f; font-size: 0.72rem; font-weight: 700; }
 .jd-catlink { margin: 0.75rem 0.5rem 0; }
 
 .jd-stage { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }

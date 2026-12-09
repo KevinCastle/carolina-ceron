@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { plantGlyph, seedOf } from './glyphs.ts'
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { ZK, num, uid, type PlantDef, type ProjectData, type Settings, type Zone, type ZoneKind } from '../../shared/jardin.ts'
+import { ZK, formaOf, num, speciesCodes, uid, type PlantDef, type ProjectData, type Settings, type Zone, type ZoneKind } from '../../shared/jardin.ts'
 
 export type Sel = { t: 'p' | 'z'; id: string } | null
 export type Mode = 'select' | 'place' | 'zone'
@@ -15,8 +16,10 @@ const props = withDefaults(
     zoneKind?: ZoneKind
     warnIds?: Set<string>
     readonly?: boolean
+    /** Escribe el nombre completo bajo cada planta. */
+    showNames?: boolean
   }>(),
-  { sel: null, mode: 'select', armed: null, zoneKind: 'macizo', warnIds: () => new Set(), readonly: false },
+  { sel: null, mode: 'select', armed: null, zoneKind: 'macizo', warnIds: () => new Set(), readonly: false, showNames: false },
 )
 const emit = defineEmits<{
   select: [sel: Sel]
@@ -67,28 +70,28 @@ const labels = computed<Label[]>(() =>
   }),
 )
 
-interface Drawn { id: string; x: number; y: number; c: PlantDef; r: number; tree: boolean; dark: string; bumps: { x: number; y: number }[]; label: string; fs: number; ink: string }
-function lum(h: string) {
-  const n = parseInt(h.slice(1), 16)
-  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255
+interface Drawn { id: string; x: number; y: number; c: PlantDef; r: number; tree: boolean; svg: string; code: number }
+const codes = computed(() => speciesCodes(props.data))
+// El dibujo depende solo de la especie, el tamaño y el ejemplar: se guarda para no rehacerlo en cada arrastre.
+const glyphCache = new Map<string, string>()
+function glyph(c: PlantDef, id: string) {
+  const key = `${id}|${c.col}|${c.d}|${formaOf(c)}`
+  let g = glyphCache.get(key)
+  if (!g) glyphCache.set(key, (g = plantGlyph(c, c.d / 2, seedOf(id))))
+  return g
 }
 const plants = computed<Drawn[]>(() => {
   const list = props.data.plants.filter((p) => cat.value.has(p.c)).map((p): Drawn => {
     const c = cat.value.get(p.c)!
-    const r = c.d / 2
-    const tree = c.tipo === 'arbol'
-    return {
-      id: p.id, x: p.x, y: p.y, c, r, tree,
-      dark: `color-mix(in srgb, ${c.col} 60%, #000)`,
-      bumps: tree ? Array.from({ length: 9 }, (_, i) => ({ x: Math.cos((i / 9) * Math.PI * 2) * r * 0.66, y: Math.sin((i / 9) * Math.PI * 2) * r * 0.66 })) : [],
-      label: r >= 0.18 ? c.n.slice(0, 3) : '',
-      fs: Math.min(r * 0.5, 0.26),
-      ink: lum(c.col) > 0.62 ? '#1c2a20' : '#fff',
-    }
+    return { id: p.id, x: p.x, y: p.y, c, r: c.d / 2, tree: formaOf(c) === 'arbol', svg: glyph(c, p.id), code: codes.value.get(p.c) ?? 0 }
   })
-  // Primero las chicas sobre las grandes; los árboles van encima, semitransparentes.
+  // Primero las grandes y encima las chicas; los árboles van arriba, semitransparentes.
   return [...list.filter((d) => !d.tree).sort((a, b) => b.r - a.r), ...list.filter((d) => d.tree)]
 })
+/** Metros por píxel de pantalla: los números y nombres se ven del mismo tamaño con cualquier zoom. */
+const pxW = ref(800)
+const mpp = computed(() => (props.readonly ? (W.value + 2.6) / 720 : vb.w / (pxW.value || 800)))
+const badge = computed(() => 6.5 * mpp.value)
 const selZone = computed(() => (props.sel?.t === 'z' ? props.data.zones.find((z) => z.id === props.sel!.id) ?? null : null))
 const draft = ref<Zone | null>(null)
 
@@ -105,6 +108,7 @@ function fit() {
   else w = (h * Wp) / Hp
   Object.assign(vb, { x: W.value / 2 - w / 2, y: H.value / 2 - h / 2 + 0.15, w, h })
   lastW = Wp
+  pxW.value = Wp
   userView = false
 }
 let ro: ResizeObserver | null = null
@@ -120,6 +124,7 @@ onMounted(() => {
     vb.x = cx - vb.w / 2
     vb.y = cy - vb.h / 2
     lastW = Wp
+    pxW.value = Wp
   })
   ro.observe(svg.value)
 })
@@ -311,18 +316,21 @@ function onUp(e: PointerEvent) {
       :style="{ fontSize: l.fs + 'px' }"
     >{{ l.t }}</text>
 
-    <g v-for="p in plants" :key="p.id" :data-id="p.id" data-t="p" class="pl" :transform="`translate(${p.x} ${p.y})`" :opacity="p.tree ? 0.86 : 1">
-      <circle :cx="p.r * 0.1" :cy="p.r * 0.14" :r="p.r" fill="rgba(20,30,20,.2)" />
-      <template v-if="p.tree">
-        <circle v-for="(b, i) in p.bumps" :key="i" :cx="b.x" :cy="b.y" :r="p.r * 0.36" :style="{ fill: p.c.col, stroke: p.dark }" class="ps" />
-        <circle :r="p.r * 0.72" :style="{ fill: p.c.col }" />
-        <circle :r="p.r * 0.07" :style="{ fill: p.dark }" />
-      </template>
-      <circle v-else :r="p.r" :style="{ fill: p.c.col, stroke: p.dark }" class="ps" />
-      <circle :cx="-p.r * 0.28" :cy="-p.r * 0.3" :r="p.r * 0.42" fill="#fff" fill-opacity=".2" />
-      <text v-if="p.label" class="plabel" :y="p.tree ? p.r * 0.3 : 0" :fill="p.ink" :style="{ fontSize: p.fs + 'px' }">{{ p.label }}</text>
+    <g v-for="p in plants" :key="p.id" :data-id="p.id" data-t="p" class="pl" :transform="`translate(${p.x} ${p.y})`">
+      <g :opacity="p.tree ? 0.86 : 1" v-html="p.svg" />
       <circle v-if="!readonly && warnIds.has(p.id)" :r="p.r + 0.12" class="wr" />
       <circle v-if="!readonly && sel?.id === p.id" :r="p.r + 0.07" class="selr" />
+    </g>
+    <!-- Números y nombres encima de todas las plantas, para que nunca queden tapados. -->
+    <g class="tags">
+      <g v-for="p in plants" :key="'t' + p.id" :transform="`translate(${p.x} ${p.y})`">
+        <!-- El número va en el borde de la planta, para no tapar el dibujo. -->
+        <g :transform="`translate(${p.r * 0.7} ${p.r * 0.7})`">
+          <circle :r="p.code > 9 ? badge * 1.15 : badge" class="tag-dot" />
+          <text class="tag-num" :style="{ fontSize: badge * 1.35 + 'px' }">{{ p.code }}</text>
+        </g>
+        <text v-if="showNames" class="tag-name" :y="p.r + badge * 1.9" :style="{ fontSize: badge * 1.45 + 'px', strokeWidth: badge * 0.45 + 'px' }">{{ p.c.n }}</text>
+      </g>
     </g>
 
     <line x1="0" y1="-.35" :x2="W" y2="-.35" class="dl" />
@@ -354,8 +362,10 @@ function onUp(e: PointerEvent) {
 .border { fill: none; stroke: #17321f; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .zlabel { font-family: Georgia, 'Times New Roman', serif; font-style: italic; fill: #1c2a20; paint-order: stroke; stroke: rgba(255, 255, 255, 0.75); stroke-width: 0.07px; stroke-linejoin: round; pointer-events: none; }
 .pl { cursor: grab; }
-.ps { stroke-width: 1; vector-effect: non-scaling-stroke; }
-.plabel { font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.tags { pointer-events: none; }
+.tag-dot { fill: #fff; stroke: #17321f; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.tag-num { font-weight: 700; fill: #17321f; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.tag-name { font-weight: 600; fill: #17321f; text-anchor: middle; dominant-baseline: hanging; paint-order: stroke; stroke: rgba(255, 255, 255, 0.85); stroke-linejoin: round; }
 .dim { font-size: 0.3px; font-weight: 500; fill: #4c5a4e; }
 .dim.small { font-size: 0.26px; }
 .dl { stroke: #4c5a4e; stroke-width: 1; vector-effect: non-scaling-stroke; }

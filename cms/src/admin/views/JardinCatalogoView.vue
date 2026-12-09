@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { LUZ, RIEGO, TIPO, ZK, ZONE_KINDS, money, uid, type MatKey, type PlantDef } from '../../shared/jardin.ts'
+import PlantIcon from '../jardin/PlantIcon.vue'
+import { FORMA, LUZ, RIEGO, TIPO, ZK, ZONE_KINDS, money, uid, type MatKey, type PlantDef } from '../../shared/jardin.ts'
 import { garden, loadSettings, saveSettingsSoon } from '../jardin/settings.ts'
 
 const loading = ref(true)
@@ -33,6 +34,12 @@ function addPlant() {
 function removePlant(p: PlantDef) {
   if (!confirm(`¿Quitar ${p.n} del catálogo? Si está en algún plano, ahí dejará de aparecer.`)) return
   s().plants = s().plants.filter((x) => x.id !== p.id)
+  changed()
+}
+function setForma(p: PlantDef, e: Event) {
+  const v = (e.target as HTMLSelectElement).value as PlantDef['forma'] | ''
+  if (v) p.forma = v
+  else delete p.forma
   changed()
 }
 const matKeys = () => Object.keys(s().mats) as MatKey[]
@@ -73,16 +80,22 @@ const workKinds = ZONE_KINDS.filter((k) => !ZK[k].overlay && k !== 'terraza')
         </div>
         <div class="card scroll">
           <table class="ct">
-            <thead><tr><th /><th>Nombre</th><th>Nombre científico</th><th class="r">Diámetro (m)</th><th>Luz</th><th>Riego</th><th>Tipo</th><th class="r">Min. plantar</th><th>Formato</th><th class="r">Precio ref.</th><th /></tr></thead>
+            <thead><tr><th /><th>Nombre</th><th>Nombre científico</th><th class="r">Diámetro (m)</th><th>Luz</th><th>Riego</th><th>Tipo</th><th>Dibujo</th><th class="r">Min. plantar</th><th>Formato</th><th class="r">Precio ref.</th><th /></tr></thead>
             <tbody>
               <tr v-for="p in s().plants" :key="p.id">
-                <td><input v-model="p.col" type="color" aria-label="Color en el plano" @change="changed" /></td>
+                <td><label class="swatch" :title="`Color de ${p.n} en el plano`"><PlantIcon :def="p" :size="34" /><input v-model="p.col" type="color" :aria-label="`Color de ${p.n} en el plano`" @change="changed" /></label></td>
                 <td><input v-model="p.n" @change="changed" /></td>
                 <td><input v-model="p.sci" class="sci" @change="changed" /></td>
                 <td><input class="r" type="number" step="any" inputmode="decimal" :value="p.d" @change="setNum(p, 'd', $event, { min: 0.1 })" /></td>
                 <td><select v-model="p.luz" @change="changed"><option v-for="(l, k) in LUZ" :key="k" :value="k">{{ l }}</option></select></td>
                 <td><select v-model="p.riego" @change="changed"><option v-for="(l, k) in RIEGO" :key="k" :value="k">{{ l }}</option></select></td>
                 <td><select v-model="p.tipo" @change="changed"><option v-for="(l, k) in TIPO" :key="k" :value="k">{{ l }}</option></select></td>
+                <td>
+                  <select :value="p.forma ?? ''" @change="setForma(p, $event)">
+                    <option value="">Según tipo</option>
+                    <option v-for="(l, k) in FORMA" :key="k" :value="k">{{ l }}</option>
+                  </select>
+                </td>
                 <td><input class="r" type="number" inputmode="numeric" :value="p.min" @change="setNum(p, 'min', $event)" /></td>
                 <td><input v-model="p.fmt" @change="changed" /></td>
                 <td><input class="r" type="number" inputmode="numeric" placeholder="—" :value="p.precio ?? ''" @change="setNum(p, 'precio', $event, { nullable: true })" /></td>
@@ -138,7 +151,7 @@ h2 { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
 .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; }
 .scroll { overflow-x: auto; }
-.ct { width: 100%; min-width: 980px; border-collapse: collapse; font-size: 0.9rem; }
+.ct { width: 100%; min-width: 1100px; border-collapse: collapse; font-size: 0.9rem; }
 .ct.narrow { min-width: 420px; }
 .ct th { text-align: left; font-weight: 500; color: var(--muted); font-size: 0.8rem; padding: 0.625rem 0.5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .ct td { padding: 0.25rem; border-bottom: 1px solid var(--line); }
@@ -146,7 +159,9 @@ h2 { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .ct td.plain { padding: 0.625rem 0.5rem; }
 .ct input:not([type='color']), .ct select { padding: 0.4rem 0.5rem; border-color: transparent; background: transparent; font-size: 0.9rem; }
 .ct input:not([type='color']):hover, .ct select:hover { border-color: var(--line-strong); }
-.ct input[type='color'] { width: 36px; height: 36px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: none; }
+.swatch { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; cursor: pointer; }
+.swatch:hover { background: var(--bg); }
+.swatch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 .ct .r, .r { text-align: right; }
 .sci { font-style: italic; }
 .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1.5rem; }
