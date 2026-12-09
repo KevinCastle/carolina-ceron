@@ -13,13 +13,13 @@
   },
   // Conexión de asistentes (Claude, ChatGPT…). Reemplaza por el id que entrega
   // `wrangler kv namespace create OAUTH_KV`.
-  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "00000000000000000000000000000000" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "9928b0271fb7489f9f2f62c7c729a10e" }],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "carolina-ceron-cms",
       // Reemplaza por el id que entrega `wrangler d1 create carolina-ceron-cms`
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "e5768fa0-7849-4441-90c7-b516bb2c81c1",
       "migrations_dir": "migrations"
     }
   ],
