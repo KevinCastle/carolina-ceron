@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "carolina-ceron-cms",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Impide que la verificación de asistentes (Client ID Metadata Documents) llegue a redes internas.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "assets": {
+    "directory": "dist/admin",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/media/*", "/mcp", "/mcp/*", "/authorize", "/oauth/*", "/.well-known/*"]
+  },
+  // Conexión de asistentes (Claude, ChatGPT…). Reemplaza por el id que entrega
+  // `wrangler kv namespace create OAUTH_KV`.
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "00000000000000000000000000000000" }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "carolina-ceron-cms",
+      // Reemplaza por el id que entrega `wrangler d1 create carolina-ceron-cms`
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "carolina-ceron-media" }],
+  "vars": {
+    // Orígenes que pueden leer la API pública desde el navegador ("*" = cualquiera)
+    "ALLOWED_ORIGINS": "*"
+  }
+  // Secretos opcionales (wrangler secret put NOMBRE):
+  //   DEPLOY_HOOK_URL  → se llama al publicar, para reconstruir un sitio estático
+  //   PREVIEW_SECRET   → permite ver borradores con ?preview=<secreto>
+  //   READ_TOKEN       → exige "Authorization: Bearer <token>" en la API pública
+}

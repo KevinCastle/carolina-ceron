@@ -1,0 +1,148 @@
+import { defineConfig, f } from './src/shared/config.ts'
+
+/**
+ * Lo que Caro puede editar en su sitio. Los textos de la interfaz (menú, "desliza →",
+ * "Antes / Después"…) siguen en ../src/i18n/es.json y no pasan por el panel.
+ */
+
+const RESALTADO =
+  'Cada línea del título va en un renglón. Encierra entre llaves {así} las palabras que van destacadas en verde.'
+
+export default defineConfig({
+  site: {
+    name: 'Caro Cerón',
+    url: 'https://carolinaceron.cl',
+  },
+  collections: {
+    portada: {
+      type: 'single',
+      label: 'Portada',
+      description: 'Lo primero que ve quien entra al sitio.',
+      fields: {
+        etiqueta: f.text({ label: 'Etiqueta sobre el título', max: 50, placeholder: 'Visitas a domicilio · Santiago' }),
+        titulo: f.textarea({ label: 'Título', help: RESALTADO, required: true, rows: 3, max: 60 }),
+        bajada: f.textarea({ label: 'Texto bajo el título', help: 'Dos o tres frases sobre lo que haces.', required: true, max: 260, rows: 4 }),
+        nota: f.text({ label: 'Nota escrita a mano', help: 'La frase con letra manuscrita junto al botón.', max: 40 }),
+        cinta: f.textarea({
+          label: 'Palabras de la cinta',
+          help: 'La franja que se mueve bajo la portada. Una palabra o frase corta por línea.',
+          rows: 6,
+        }),
+      },
+    },
+
+    servicios: {
+      type: 'list',
+      label: 'Servicios',
+      singular: 'servicio',
+      titleField: 'titulo',
+      description: 'Las tarjetas de servicios, en el orden en que aparecen.',
+      fields: {
+        titulo: f.text({ label: 'Nombre del servicio', required: true, max: 40 }),
+        texto: f.textarea({ label: 'Descripción', required: true, max: 180, rows: 3 }),
+        precio: f.text({ label: 'Precio', placeholder: 'Cotiza sin costo', max: 30 }),
+        nota: f.text({ label: 'Nota escrita a mano (opcional)', max: 30 }),
+        icono: f.select({
+          label: 'Ícono',
+          required: true,
+          options: {
+            diagnostico: 'Diagnóstico',
+            nutricion: 'Nutrición',
+            trasplantes: 'Trasplantes',
+            mantencion: 'Mantención',
+            huertos: 'Huertos',
+            asesoria: 'Asesoría',
+          },
+        }),
+      },
+    },
+
+    proceso: {
+      type: 'single',
+      label: 'Cómo trabajo',
+      fields: {
+        titulo: f.text({ label: 'Título', required: true, max: 40 }),
+        pasos: f.list({
+          label: 'Pasos',
+          itemLabel: 'titulo',
+          min: 1,
+          max: 5,
+          fields: {
+            titulo: f.text({ label: 'Paso', required: true, max: 40 }),
+            texto: f.textarea({ label: 'Explicación', required: true, max: 160, rows: 3 }),
+          },
+        }),
+      },
+    },
+
+    trabajos: {
+      type: 'list',
+      label: 'Trabajos',
+      singular: 'trabajo',
+      titleField: 'titulo',
+      description: 'Fotos de antes y después de tus trabajos.',
+      fields: {
+        titulo: f.text({ label: 'Título', required: true, max: 50, placeholder: 'Jardín seco → verde otra vez' }),
+        categoria: f.text({ label: 'Tipo de trabajo', required: true, max: 20, placeholder: 'Mantención' }),
+        comuna: f.text({ label: 'Comuna', max: 30 }),
+        antes: f.image({ label: 'Foto de antes' }),
+        despues: f.image({ label: 'Foto de después' }),
+      },
+    },
+
+    sobre_mi: {
+      type: 'single',
+      label: 'Sobre mí',
+      fields: {
+        titulo: f.textarea({ label: 'Título', help: RESALTADO, required: true, rows: 2, max: 60 }),
+        texto: f.textarea({
+          label: 'Presentación',
+          help: 'Deja una línea en blanco entre párrafos.',
+          required: true,
+          rows: 8,
+          max: 1200,
+        }),
+        foto: f.image({ label: 'Tu foto' }),
+        datos: f.list({
+          label: 'Datos',
+          help: 'Las líneas cortas junto a tu foto.',
+          itemLabel: 'etiqueta',
+          max: 4,
+          fields: {
+            etiqueta: f.text({ label: 'Etiqueta', required: true, max: 30, placeholder: 'Formación' }),
+            valor: f.text({ label: 'Valor', required: true, max: 60 }),
+            cursiva: f.boolean({ label: 'En cursiva (por ejemplo, un nombre científico)' }),
+          },
+        }),
+      },
+    },
+
+    contacto: {
+      type: 'single',
+      label: 'Contacto',
+      fields: {
+        whatsapp: f.text({ label: 'WhatsApp', help: 'Con código de país, por ejemplo 56912345678.', required: true, max: 20 }),
+        mensaje: f.text({
+          label: 'Mensaje inicial de WhatsApp',
+          help: 'Lo que aparece escrito cuando alguien aprieta el botón.',
+          max: 120,
+        }),
+        correo: f.text({ label: 'Correo', max: 80 }),
+        instagram: f.text({ label: 'Usuario de Instagram', help: 'Sin la @.', max: 40 }),
+        comunas: f.text({ label: 'Comunas donde atiendes', max: 120 }),
+        titulo: f.textarea({ label: 'Título de la sección', help: RESALTADO, required: true, rows: 2, max: 50 }),
+        bajada: f.textarea({ label: 'Texto de la sección', max: 200, rows: 3 }),
+      },
+    },
+
+    datos_sitio: {
+      type: 'single',
+      label: 'Google',
+      description: 'Cómo aparece el sitio en Google y al compartirlo.',
+      fields: {
+        titulo: f.text({ label: 'Título', required: true, max: 65 }),
+        descripcion: f.textarea({ label: 'Descripción', required: true, max: 160, rows: 3 }),
+      },
+    },
+  },
+})
