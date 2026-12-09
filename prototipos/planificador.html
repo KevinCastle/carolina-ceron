@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planificador de jardines</title>
+<meta name="claude:search" content="Herramienta para planificar jardines: se dibuja un plano a escala con zonas de pasto, macizos, gravilla y sombra, se ubican plantas de un catálogo al tamaño que tendrán de adultas y se obtiene una lista de compras y un presupuesto de mano de obra. Pensada para usarse con el dedo en tablet. Parecida a un plano de paisajismo sencillo con cotizador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Caveat:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for a garden designer: calm, exact, a little hand-made
+   IDEA a landscape plan sheet: soil-coloured ground, textured zones, plants as canopy circles at adult size, hand lettering
+   PICTURE the live plan itself, filling the centre, changing as plants are placed
+   COLOUR Caro's brand: moss #17321f, paper #f1f4e8, lime #d6ee6e as the one accent, sand for the ground
+   TYPE Bricolage Grotesque (her brand) for titles, Inter for UI, Caveat for labels on the plan
+   LAYOUT laptop: palette | plan | inspector; tablet portrait: plan on top, palette and inspector below; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f1f4e8,#0e1a12);--surf:light-dark(#ffffff,#16271b);--ink:light-dark(#17321f,#e4ecdb);--muted:light-dark(#4c5a4e,#a7b6a4);--line:light-dark(#d5dccb,#2c4332);--pri:light-dark(#17321f,#d6ee6e);--on-pri:light-dark(#f1f4e8,#17321f);--lime:#d6ee6e;--soft:light-dark(#e6edd7,#203626);--warn:light-dark(#a3471f,#f2a57d);--warn-soft:light-dark(#fbeadf,#3b2419);--ground:light-dark(#e9dfc7,#3a3626);--grid:light-dark(rgba(23,50,31,.13),rgba(240,235,210,.12));--outside:light-dark(#f7f8f1,#0b150e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+h1,h2,.disp{font-family:"Bricolage Grotesque",Inter,sans-serif;font-stretch:88%;letter-spacing:-.02em;line-height:1.05}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 50%,transparent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px max(16px,2vw);background:#17321f;color:#f1f4e8}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:26px;height:38px;color:var(--lime);flex:none}
+.brand b{font:700 20px/1 "Bricolage Grotesque",sans-serif;font-stretch:88%}
+.brand small{display:block;color:#c9d6c4;font-size:13px;line-height:1.3}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:999px}
+.tabs a{color:#dce6d2;text-decoration:none;padding:8px 16px;border-radius:999px;font-weight:500;min-height:40px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--lime);color:#17321f}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surf);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--pri);color:var(--on-pri);border-color:transparent}
+.btn.on{background:var(--soft);border-color:var(--pri)}
+.btn.warn{color:var(--warn)}
+.top .btn{background:transparent;color:#f1f4e8;border-color:rgba(255,255,255,.3)}
+main{flex:1;min-height:0;overflow:auto}
+.view{display:none}
+.view.show{display:block}
+#v-plano.show{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;height:100%}
+.pal,.insp{overflow:auto;background:var(--surf);padding:16px}
+.pal{border-right:1px solid var(--line)}
+.insp{border-left:1px solid var(--line)}
+.lbl{font-size:13px;color:var(--muted);font-weight:500;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.search{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--pri);color:var(--on-pri);border-color:transparent}
+.chip i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.plist{display:grid;gap:4px;margin-top:8px}
+.pitem{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;padding:6px 8px;border-radius:12px;border:1px solid transparent;background:transparent;cursor:pointer;text-align:left}
+.pitem:hover{background:var(--soft)}
+.pitem.on{background:var(--soft);border-color:var(--pri)}
+.pitem b{font-weight:600;display:block;font-size:15px;line-height:1.2}
+.pitem small{color:var(--muted);font-size:13px}
+.pitem .n{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dot{width:30px;height:30px;border-radius:50%;justify-self:center;box-shadow:inset -3px -4px 0 rgba(0,0,0,.18),inset 3px 3px 0 rgba(255,255,255,.2)}
+.ico{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+.stage{display:flex;flex-direction:column;min-height:0;background:var(--outside)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--surf)}
+.tools .sp{flex:1}
+.canvas{flex:1;position:relative;min-height:0}
+#plan{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+.hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#17321f;color:#f1f4e8;padding:6px 6px 6px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:calc(100% - 24px)}
+.hint[hidden]{display:none}
+.hint span{font-size:15px}
+.hint .btn{min-height:36px;background:var(--lime);color:#17321f;border:0}
+.ground{fill:var(--ground)}
+.gl{stroke:var(--grid);stroke-width:1;vector-effect:non-scaling-stroke}
+.zr{stroke:rgba(20,30,20,.35);stroke-width:1;vector-effect:non-scaling-stroke}
+.border{fill:none;stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+.hand{font-family:Caveat,cursive;fill:#1c2a20;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:.07px;stroke-linejoin:round}
+.dim{font:500 .3px Inter,sans-serif;fill:var(--muted)}
+.dl{stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke}
+.plabel{font:600 1px Inter,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.selr{fill:none;stroke:var(--pri);stroke-width:2.5;stroke-dasharray:5 3;vector-effect:non-scaling-stroke}
+.wr{fill:none;stroke:var(--warn);stroke-width:2.5;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.handle{fill:var(--surf);stroke:var(--pri);stroke-width:2;vector-effect:non-scaling-stroke}
+.draft{fill:rgba(214,238,110,.35);stroke:#17321f;stroke-width:2;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.pl{cursor:grab}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.kv span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font:700 clamp(28px,3vw,36px)/1 "Bricolage Grotesque",sans-serif;font-stretch:88%;font-variant-numeric:tabular-nums}
+.field{display:grid;gap:4px;margin-bottom:10px}
+.field span{font-size:13px;color:var(--muted)}
+.field input,.field select,.field textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:16px;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.warns{display:grid;gap:6px}
+.warns button{text-align:left;border:0;background:var(--warn-soft);color:var(--warn);padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;line-height:1.35}
+.ok{color:var(--muted);font-size:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px}
+.est{background:var(--soft);border-radius:14px;padding:14px;margin-top:6px}
+.est p{font-size:14px;color:var(--muted)}
+.inline{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(16px,3vw)}
+.bud{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
+.doc{background:#fff;color:#1d2a20;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(23,50,31,.08);padding:clamp(20px,4vw,48px)}
+.doc h1{font-size:clamp(32px,4vw,44px);color:#17321f}
+.dhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid #d5dccb;padding-bottom:18px;margin-bottom:20px}
+.dhead .who{font-size:15px;color:#4c5a4e;text-align:right}
+.dbrand{display:flex;gap:8px;align-items:center;color:#2e6b3f;font-weight:600;margin-bottom:10px}
+.dbrand svg{width:16px;height:24px}
+.docplan{width:100%;height:auto;display:block;background:#f7f8f1;border-radius:8px;--ground:#e9dfc7;--grid:rgba(23,50,31,.13);--muted:#4c5a4e;--ink:#17321f}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 4px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.doc h2{font-size:24px;margin:28px 0 4px;color:#17321f}
+.doc .sub{color:#4c5a4e;font-size:14px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:#4c5a4e;font-size:13px;border-bottom:1px solid #d5dccb;padding:8px 6px}
+td{border-bottom:1px solid #eef1e7;padding:9px 6px;vertical-align:top}
+.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td small{display:block;color:#66706b;font-size:13px}
+tfoot td{border:0;font-weight:600}
+.tot td{font-size:18px;color:#17321f;border-top:2px solid #17321f}
+.pin{width:100px;min-height:36px;border:1px dashed #c9bb97;border-radius:8px;padding:4px 8px;text-align:right;background:#fbf9f3;font-size:15px;color:#1d2a20}
+.cond{margin-top:24px;font-size:14px;color:#4c5a4e;white-space:pre-line}
+.side{display:grid;gap:16px;position:sticky;top:16px}
+.side h3{font-size:16px;margin-bottom:10px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:#2e6b3f}
+details{font-size:14px;color:var(--muted)}
+summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--ink);font-weight:500}
+.xrow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:6px;margin-bottom:6px}
+.xrow input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px}
+.x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:20px;line-height:1}
+.ctab{display:grid;gap:24px}
+.ctab h2{font-size:clamp(28px,3vw,36px)}
+.ctab p.lead{color:var(--muted);max-width:68ch;margin-top:6px}
+.scroll{overflow-x:auto}
+.ct{background:var(--surf);border:1px solid var(--line);border-radius:14px}
+.ct table{min-width:980px}
+.ct th{color:var(--muted);border-color:var(--line)}
+.ct td{border-color:var(--line);padding:6px}
+.ct input,.ct select{width:100%;min-height:40px;border:1px solid transparent;border-radius:8px;padding:0 8px;background:transparent;font-size:15px}
+.ct input:hover,.ct input:focus,.ct select:hover{border-color:var(--line);background:var(--bg)}
+.ct input[type=color]{width:40px;padding:2px;height:40px}
+.ct .num{text-align:right}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#17321f;color:#f1f4e8;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;background:rgba(10,20,12,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:8}
+.ov.show{display:flex}
+.ov .card{width:min(440px,100%)}
+.ov h2{font-size:28px;margin-bottom:14px}
+.sample{font-size:13px;color:var(--muted);margin-top:16px}
+@media(max-width:1180px){#v-plano.show{grid-template-columns:220px minmax(0,1fr) 270px}}
+@media(max-width:920px){html,body{height:auto}main{overflow:visible}#v-plano.show{grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:auto}.stage{grid-column:1/-1;order:-1;height:62svh;min-height:380px;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}.pal,.insp{border:0;border-top:1px solid var(--line)}.pal{border-right:1px solid var(--line)}.bud{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:600px){#v-plano.show{grid-template-columns:minmax(0,1fr)}.stage{height:56svh;min-height:340px}.pal{border-right:0}.brand small{display:none}.tabs{order:3;width:100%}.tabs a{flex:1;justify-content:center;padding:8px 6px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid #eef1e7}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:#66706b;text-align:left}.stack td:first-child{display:block;text-align:left}.stack td:first-child::before{content:none}.stack tfoot tr{border:0}.stack tfoot td::before{content:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="pPasto" width=".3" height=".3" patternUnits="userSpaceOnUse"><rect width=".3" height=".3" fill="#a7c785"/><path d="M.05 .2l.03-.08M.18 .1l.02-.07M.22 .27l.03-.07" stroke="#84ab60" stroke-width=".022" stroke-linecap="round"/></pattern>
+    <pattern id="pMacizo" width=".25" height=".25" patternUnits="userSpaceOnUse"><rect width=".25" height=".25" fill="#6e5440"/><circle cx=".07" cy=".08" r=".025" fill="#866851"/><circle cx=".18" cy=".19" r=".02" fill="#5a4332"/></pattern>
+    <pattern id="pGrav" width=".2" height=".2" patternUnits="userSpaceOnUse"><rect width=".2" height=".2" fill="#dcd8cc"/><circle cx=".05" cy=".06" r=".03" fill="#bdb7a8"/><circle cx=".15" cy=".14" r=".025" fill="#c9c3b4"/><circle cx=".14" cy=".04" r=".015" fill="#a9a395"/></pattern>
+    <pattern id="pCort" width=".3" height=".3" patternUnits="userSpaceOnUse"><rect width=".3" height=".3" fill="#93603f"/><path d="M.03 .07h.09M.15 .2h.1M.05 .25h.06" stroke="#b27c54" stroke-width=".035" stroke-linecap="round"/></pattern>
+    <pattern id="pTerr" width=".6" height=".6" patternUnits="userSpaceOnUse"><rect width=".6" height=".6" fill="#d3c8ae"/><path d="M0 0h.6M0 0v.6" fill="none" stroke="#b5a888" stroke-width=".02"/></pattern>
+    <pattern id="pSombra" width=".25" height=".25" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".25" height=".25" fill="rgba(25,45,70,.10)"/><line x1=".02" y1="0" x2=".02" y2=".25" stroke="rgba(25,45,70,.38)" stroke-width=".03"/></pattern>
+    <symbol id="fern" viewBox="0 0 200 300"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"><path d="M100 298C100 220 96 140 120 18"/><path d="M99 262Q70 244 38 230Q66 266 99 262Z"/><path d="M100 258Q130 238 162 224Q136 262 100 258Z"/><path d="M98 200Q72 184 50 162Q70 200 98 200Z"/><path d="M100 196Q126 178 150 156Q130 198 100 196Z"/><path d="M103 140Q84 124 70 104Q82 140 103 140Z"/><path d="M105 136Q124 118 138 98Q128 138 105 136Z"/><path d="M110 84Q100 70 94 54Q98 86 110 84Z"/><path d="M113 80Q124 66 128 50Q126 82 113 80Z"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="brand"><svg><use href="#fern"/></svg><div><b>Planificador de jardines</b><small id="projName">Proyecto</small></div></div>
+  <nav class="tabs" aria-label="Secciones">
+    <a href="#plano" data-v="plano">Plano</a>
+    <a href="#presupuesto" data-v="presupuesto">Presupuesto</a>
+    <a href="#catalogo" data-v="catalogo">Catálogo</a>
+  </nav>
+  <button class="btn" data-act="newdlg">Nuevo proyecto</button>
+</header>
+
+<main>
+  <section id="v-plano" class="view">
+    <aside class="pal" id="pal"></aside>
+    <div class="stage">
+      <div class="tools" id="tools"></div>
+      <div class="canvas">
+        <svg id="plan" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="Plano del jardín"></svg>
+        <div class="hint" id="hint" hidden></div>
+      </div>
+    </div>
+    <aside class="insp" id="insp"></aside>
+  </section>
+  <section id="v-presupuesto" class="view"><div class="wrap bud" id="bud"></div></section>
+  <section id="v-catalogo" class="view"><div class="wrap ctab" id="cat"></div></section>
+</main>
+
+<div class="ov" id="ov">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="ovT">
+    <h2 id="ovT">Nuevo proyecto</h2>
+    <label class="field"><span>Cliente</span><input id="nCli" placeholder="Nombre del cliente"></label>
+    <label class="field"><span>Dirección</span><input id="nDir" placeholder="Calle y comuna"></label>
+    <div class="row2">
+      <label class="field"><span>Ancho del jardín (m)</span><input id="nW" type="number" step="any" inputmode="decimal" value="10"></label>
+      <label class="field"><span>Largo del jardín (m)</span><input id="nH" type="number" step="any" inputmode="decimal" value="8"></label>
+    </div>
+    <p class="ok">El catálogo, los precios y tus tarifas se mantienen.</p>
+    <div class="inline"><button class="btn pri" data-act="create">Crear proyecto</button><button class="btn" data-act="sample">Cargar ejemplo</button><button class="btn" data-act="closedlg">Cancelar</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const SKEY='caro-planificador-v1';
+const clp=new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0});
+const money=n=>clp.format(Math.round(n||0));
+const num=(n,d=1)=>(+n).toLocaleString('es-CL',{maximumFractionDigits:d});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const $=s=>document.querySelector(s);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const snapTo=(v,s)=>Math.round(v/s)*s;
+const r2=v=>Math.round(v*100)/100;
+
+const LUZ={sol:'Sol',media:'Media sombra',sombra:'Sombra'};
+const RIEGO={bajo:'Riego bajo',medio:'Riego medio',alto:'Riego alto'};
+const TIPO={arbol:'Árbol',arbusto:'Arbusto',perenne:'Perenne',graminea:'Gramínea',cubresuelo:'Cubresuelo',helecho:'Helecho'};
+const ZK={
+  pasto:{n:'Pasto',mats:[['rollo',1.05]],pat:'pPasto',sw:'#a7c785'},
+  macizo:{n:'Macizo',mats:[['tierra',.10],['corteza',.05]],pat:'pMacizo',sw:'#6e5440'},
+  gravilla:{n:'Gravilla',mats:[['gravilla',.05],['malla',1.1]],pat:'pGrav',sw:'#dcd8cc'},
+  corteza:{n:'Corteza',mats:[['corteza',.05],['malla',1.1]],pat:'pCort',sw:'#93603f'},
+  terraza:{n:'Terraza o existente',l:'Terraza',mats:[],pat:'pTerr',sw:'#d3c8ae'},
+  sombra:{n:'Sombra',mats:[],pat:'pSombra',sw:'#9aa7b4',overlay:true}
+};
+const P=(id,n,sci,d,luz,riego,tipo,min,fmt,precio,col)=>({id,n,sci,d,luz,riego,tipo,min,fmt,precio,col});
+const DEF_PLANTS=[
+  P('lav','Lavanda','Lavandula angustifolia',.8,'sol','bajo','arbusto',15,'Bolsa 3 L',3500,'#8d7bc0'),
+  P('rom','Romero','Salvia rosmarinus',1,'sol','bajo','arbusto',15,'Bolsa 3 L',3000,'#5f8a6a'),
+  P('aga','Agapanto','Agapanthus africanus',.6,'media','medio','perenne',10,'Bolsa 3 L',2800,'#5d78c9'),
+  P('sal','Salvia azul','Salvia leucantha',1,'sol','bajo','arbusto',15,'Bolsa 3 L',null,'#7a5aa6'),
+  P('gau','Gaura','Gaura lindheimeri',.7,'sol','bajo','perenne',10,'Bolsa 3 L',null,'#d9b8cf'),
+  P('fes','Festuca azul','Festuca glauca',.3,'sol','bajo','graminea',8,'Bolsa 1 L',1800,'#8fb3b0'),
+  P('sti','Pelo de ángel','Stipa tenuissima',.5,'sol','bajo','graminea',8,'Bolsa 1 L',null,'#d4c47f'),
+  P('hor','Hortensia','Hydrangea macrophylla',1.2,'media','alto','arbusto',20,'Bolsa 5 L',6500,'#6f8fd6'),
+  P('hel','Costilla de vaca','Blechnum chilense',.8,'sombra','alto','helecho',15,'Bolsa 3 L',null,'#3f7d45'),
+  P('chi','Chilco','Fuchsia magellanica',1.2,'media','medio','arbusto',20,'Bolsa 5 L',null,'#b8323f'),
+  P('pit','Pitosporo','Pittosporum tobira',1.5,'sol','medio','arbusto',25,'Bolsa 10 L',9000,'#2f5e3a'),
+  P('lan','Lantana','Lantana camara',1,'sol','bajo','arbusto',15,'Bolsa 3 L',null,'#e0a03a'),
+  P('dic','Dichondra','Dichondra repens',.4,'media','medio','cubresuelo',5,'Bandeja',null,'#7fae5c'),
+  P('oli','Olivo','Olea europaea',3.5,'sol','bajo','arbol',60,'Maceta 25 L',45000,'#8a9a6b'),
+  P('qui','Quillay','Quillaja saponaria',4,'sol','bajo','arbol',60,'Bolsa 25 L',null,'#4c6b3c')
+];
+const DEF_MATS={
+  rollo:{n:'Pasto en rollo',u:'m²',pack:'',packSize:1,precio:2900},
+  tierra:{n:'Tierra de hoja',u:'m³',pack:'saco 50 L',packSize:.05,precio:3990},
+  corteza:{n:'Corteza de pino',u:'m³',pack:'saco 50 L',packSize:.05,precio:null},
+  gravilla:{n:'Gravilla',u:'m³',pack:'saco 25 kg',packSize:.0156,precio:null},
+  malla:{n:'Malla antimaleza',u:'m²',pack:'',packSize:1,precio:900}
+};
+const DEF_CFG={hora:12500,jornada:8,visita:25000,visitaPagada:true,traslado:0,labOverride:null,extras:[],mant:false,mantMonto:60000,
+  cond:'Precios en pesos chilenos.\nLas plantas y materiales los compra el cliente, según la lista de compras adjunta. Los precios de esa lista son referenciales.\nPresupuesto válido por 15 días.'};
+function sample(keep){
+  const pl=(c,x,y)=>({id:uid(),c,x,y}), zn=(k,x,y,w,h)=>({id:uid(),k,x,y,w,h});
+  return {v:1,
+    project:{cliente:'Familia Rojas',dir:'Ñuñoa, Santiago',w:14,h:9,fotoOp:.5,num:1},
+    zones:[zn('macizo',0,0,14,2),zn('pasto',0,2,9,7),zn('gravilla',9,2,1.2,7),zn('macizo',10.2,2,3.8,3),zn('terraza',10.2,5,3.8,4),zn('sombra',0,0,5,4)],
+    plants:[pl('hel',1,1),pl('hel',2.2,1.2),pl('hel',3.4,.9),pl('hor',4.5,1),pl('lav',4.6,1.9),pl('lav',6,1),pl('lav',6.9,1.1),pl('lav',7.8,1),pl('lav',8.7,1.1),pl('sal',9.8,1),pl('gau',10.9,1),pl('gau',11.8,1.1),pl('lan',13,1),pl('aga',10.6,2.5),pl('aga',10.6,4.4),pl('pit',13.4,2.5),pl('rom',13.4,4.4),pl('oli',12.1,3.5)],
+    cat:keep?keep.cat:{plants:clone(DEF_PLANTS),mats:clone(DEF_MATS),zmin:{pasto:6,macizo:10,gravilla:6,corteza:4,terraza:0,sombra:0}},
+    cfg:keep?{...keep.cfg,extras:[],labOverride:null}:clone(DEF_CFG)};
+}
+
+let S,foto=null,view='plano',sel=null,mode='select',armed=null,zoneKind='macizo',luzF='todas',q='';
+let hist=[],fut=[],drag=null,pre=null;
+const ptrs=new Map();
+const svg=$('#plan');
+let vb={x:-1,y:-1,w:16,h:11},lastW=0,userView=false;
+
+const catMap=()=>Object.fromEntries(S.cat.plants.map(c=>[c.id,c]));
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
+function act(fn){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fut=[];fn();save();renderAll()}
+function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());fixSel();save();renderAll()}
+function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());fixSel();save();renderAll()}
+function selObj(){if(!sel)return null;return(sel.t==='p'?S.plants:S.zones).find(o=>o.id===sel.id)||null}
+function fixSel(){if(sel&&!selObj())sel=null}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2200)}
+
+function calc(){
+  const cat=catMap(),counts={};let minP=0;
+  S.plants.forEach(p=>{const c=cat[p.c];if(!c)return;counts[p.c]=(counts[p.c]||0)+1;minP+=+c.min||0});
+  const areas={};S.zones.forEach(z=>areas[z.k]=(areas[z.k]||0)+z.w*z.h);
+  let minZ=0;const need={};
+  for(const k in areas){minZ+=areas[k]*(+S.cat.zmin[k]||0);ZK[k].mats.forEach(([m,f])=>need[m]=(need[m]||0)+areas[k]*f)}
+  const hours=Math.ceil((minP+minZ)/60*2)/2,auto=hours*S.cfg.hora;
+  const lab=S.cfg.labOverride!=null?S.cfg.labOverride:auto;
+  const plantRows=Object.keys(counts).map(id=>{const c=cat[id];return{id,n:c.n,sci:c.sci,col:c.col,fmt:c.fmt,qty:counts[id],precio:c.precio,sub:c.precio!=null?c.precio*counts[id]:null}}).sort((a,b)=>b.qty-a.qty);
+  const matRows=Object.keys(need).map(m=>{const d=S.cat.mats[m],q=need[m],packs=d.pack?Math.ceil(q/d.packSize):Math.ceil(q);return{id:m,n:d.n,q,u:d.u,pack:d.pack,packs,precio:d.precio,sub:d.precio!=null?d.precio*packs:null}});
+  const shop=[...plantRows,...matRows],known=shop.filter(r=>r.sub!=null).reduce((a,r)=>a+r.sub,0),missing=shop.filter(r=>r.sub==null).length;
+  const work=[{t:'Visita y diseño',d:'Visita al jardín y diseño de la propuesta',m:S.cfg.visita},{t:'Plantación e instalación',d:`Preparación de suelo, instalación y plantación · ≈ ${num(hours)} h (${num(hours/S.cfg.jornada,1)} jornadas)`,m:lab}];
+  if(S.cfg.traslado>0)work.push({t:'Traslado',d:'',m:S.cfg.traslado});
+  S.cfg.extras.forEach(x=>{if(x.t||x.m)work.push({t:x.t||'Otro',d:'',m:+x.m||0})});
+  const subtotal=work.reduce((a,w)=>a+w.m,0),abono=S.cfg.visitaPagada?S.cfg.visita:0;
+  return{counts,minP,minZ,hours,auto,lab,areas,plantRows,matRows,known,missing,work,subtotal,abono,total:subtotal-abono,nPlants:S.plants.length};
+}
+function warnings(){
+  const cat=catMap(),out=[],shade=S.zones.filter(z=>z.k==='sombra'),terr=S.zones.filter(z=>z.k==='terraza');
+  const inZ=(p,z)=>p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h;
+  S.plants.forEach(p=>{const c=cat[p.c];if(!c)return;const sh=shade.some(z=>inZ(p,z));
+    if(c.luz==='sol'&&sh)out.push({id:p.id,t:`${c.n} necesita sol y quedó en la zona de sombra.`});
+    if(c.luz==='sombra'&&!sh)out.push({id:p.id,t:`${c.n} es de sombra y quedó a pleno sol.`});
+    if(c.tipo!=='arbol'&&terr.some(z=>inZ(p,z)))out.push({id:p.id,t:`${c.n} quedó sobre la terraza.`});
+    if(p.x<0||p.y<0||p.x>S.project.w||p.y>S.project.h)out.push({id:p.id,t:`${c.n} quedó fuera del jardín.`});
+  });
+  for(let i=0;i<S.plants.length;i++)for(let j=i+1;j<S.plants.length;j++){
+    const a=S.plants[i],b=S.plants[j],ca=cat[a.c],cb=cat[b.c];if(!ca||!cb)continue;
+    if((ca.tipo==='arbol')!==(cb.tipo==='arbol'))continue;
+    if(Math.hypot(a.x-b.x,a.y-b.y)<(ca.d+cb.d)/2*.6)out.push({id:b.id,t:`${ca.n} y ${cb.n} están muy juntas: al crecer se taparán.`});
+  }
+  return out;
+}
+
+function lum(h){const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255}
+function plantG(p,c,flag,isSel){
+  const r=c.d/2,col=esc(c.col),dk=`color-mix(in srgb,${col} 60%,#000)`;
+  let s=`<g data-id="${p.id}" data-t="p" class="pl" transform="translate(${p.x} ${p.y})"${c.tipo==='arbol'?' opacity=".86"':''}>`;
+  s+=`<circle cx="${r*.1}" cy="${r*.14}" r="${r}" fill="rgba(20,30,20,.2)"/>`;
+  if(c.tipo==='arbol'){
+    for(let i=0;i<9;i++){const a=i/9*Math.PI*2;s+=`<circle cx="${Math.cos(a)*r*.66}" cy="${Math.sin(a)*r*.66}" r="${r*.36}" style="fill:${col};stroke:${dk}" stroke-width="1" vector-effect="non-scaling-stroke"/>`}
+    s+=`<circle r="${r*.72}" style="fill:${col}"/><circle r="${r*.07}" style="fill:${dk}"/>`;
+  }else s+=`<circle r="${r}" style="fill:${col};stroke:${dk}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  s+=`<circle cx="${-r*.28}" cy="${-r*.3}" r="${r*.42}" fill="#fff" fill-opacity=".2"/>`;
+  if(r>=.18){const fs=Math.min(r*.5,.26);s+=`<text class="plabel" y="${c.tipo==='arbol'?r*.3:0}" font-size="${fs}" style="font-size:${fs}px" fill="${lum(c.col)>.62?'#1c2a20':'#fff'}">${esc(c.n.slice(0,3))}</text>`}
+  if(flag)s+=`<circle r="${r+.12}" class="wr"/>`;
+  if(isSel)s+=`<circle r="${r+.07}" class="selr"/>`;
+  return s+'</g>';
+}
+function planBody(live){
+  const p=S.project,W=p.w,H=p.h,cat=catMap(),wset=new Set(live?warnings().map(w=>w.id):[]);
+  let g=`<rect x="0" y="0" width="${W}" height="${H}" class="ground"/>`;
+  if(foto&&live)g+=`<image href="${foto}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" opacity="${p.fotoOp}"/>`;
+  for(let x=1;x<W;x++)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" class="gl"/>`;
+  for(let y=1;y<H;y++)g+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" class="gl"/>`;
+  const zr=z=>`<rect data-id="${z.id}" data-t="z" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="url(#${ZK[z.k].pat})" class="zr"${foto&&live?' opacity=".7"':''}/>`;
+  S.zones.filter(z=>!ZK[z.k].overlay).forEach(z=>g+=zr(z));
+  S.zones.filter(z=>ZK[z.k].overlay).forEach(z=>g+=zr(z));
+  g+=`<rect x="0" y="0" width="${W}" height="${H}" class="border"/>`;
+  S.zones.forEach(z=>{const zk=ZK[z.k],nm=zk.l||zk.n;
+    if(zk.overlay){if(z.w>=1.3&&z.h>=.6)g+=`<text class="hand" x="${z.x+z.w-.15}" y="${z.y+z.h-.18}" text-anchor="end" style="font-size:.36px;pointer-events:none">${esc(nm)}</text>`;return}
+    const vert=z.h>z.w*2&&z.w<2.5,len=vert?z.h:z.w,thin=vert?z.w:z.h;if(len<1.1||thin<.55)return;
+    const big=len>=3&&thin>=.8,fs=big?.42:.32,t=big?`${nm} · ${num(z.w*z.h)} m²`:nm;
+    g+=vert?`<text class="hand" transform="translate(${z.x+z.w/2-fs*.35} ${z.y+.15}) rotate(90)" style="font-size:${fs}px;pointer-events:none">${esc(t)}</text>`
+      :`<text class="hand" x="${z.x+.15}" y="${z.y+.45}" style="font-size:${fs}px;pointer-events:none">${esc(t)}</text>`});
+  const ps=S.plants.filter(x=>cat[x.c]),small=ps.filter(x=>cat[x.c].tipo!=='arbol').sort((a,b)=>cat[b.c].d-cat[a.c].d),trees=ps.filter(x=>cat[x.c].tipo==='arbol');
+  [...small,...trees].forEach(x=>g+=plantG(x,cat[x.c],wset.has(x.id),live&&sel&&sel.id===x.id));
+  g+=`<line x1="0" y1="-.35" x2="${W}" y2="-.35" class="dl"/><text class="dim" x="${W/2}" y="-.5" text-anchor="middle" style="font-size:.3px">${num(W)} m</text>`;
+  g+=`<line x1="-.35" y1="0" x2="-.35" y2="${H}" class="dl"/><text class="dim" transform="translate(-.5 ${H/2}) rotate(-90)" text-anchor="middle" style="font-size:.3px">${num(H)} m</text>`;
+  g+=`<g transform="translate(0 ${H+.45})"><rect width="1" height=".12" fill="var(--ink)"/><rect x="1" width="1" height=".12" fill="var(--outside,#fff)" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/><text class="dim" y=".48" style="font-size:.26px">0</text><text class="dim" x="1" y=".48" text-anchor="middle" style="font-size:.26px">1</text><text class="dim" x="2" y=".48" text-anchor="middle" style="font-size:.26px">2 m</text></g>`;
+  if(live&&sel&&sel.t==='z'){const z=selObj();if(z)g+=`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" class="selr" pointer-events="none"/><circle data-h="${z.id}" cx="${z.x+z.w}" cy="${z.y+z.h}" r=".22" class="handle"/>`}
+  if(live&&drag&&drag.kind==='draw'){const z=drag.z;g+=`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" class="draft"/>`}
+  return g;
+}
+
+function applyVB(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
+function fit(){const p=S.project,Wp=svg.clientWidth,Hp=svg.clientHeight;if(!Wp||!Hp)return;const m=1.1;let w=p.w+m*2,h=p.h+m*2.3;if(w/h>Wp/Hp)h=w*Hp/Wp;else w=h*Wp/Hp;vb={x:p.w/2-w/2,y:p.h/2-h/2+.15,w,h};lastW=Wp;userView=false;applyVB()}
+const roPlan=new ResizeObserver(()=>{const Wp=svg.clientWidth,Hp=svg.clientHeight;if(!Wp||!Hp)return;if(!lastW||!userView){fit();return}const k=vb.w/lastW,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w=Wp*k;vb.h=Hp*k;vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;lastW=Wp;applyVB()});
+roPlan.observe(svg);
+function pt(e){const r=svg.getBoundingClientRect();return{x:vb.x+(e.clientX-r.left)/r.width*vb.w,y:vb.y+(e.clientY-r.top)/r.height*vb.h}}
+function zoomAt(cx,cy,f){const r=svg.getBoundingClientRect();const w=Math.min(80,Math.max(2.5,vb.w*f)),h=w*vb.h/vb.w;const wx=vb.x+(cx-r.left)/r.width*vb.w,wy=vb.y+(cy-r.top)/r.height*vb.h;vb={x:wx-(cx-r.left)/r.width*w,y:wy-(cy-r.top)/r.height*h,w,h};userView=true;applyVB()}
+
+svg.addEventListener('pointerdown',e=>{
+  try{svg.setPointerCapture(e.pointerId)}catch(_){}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];if(drag&&drag.changed&&pre){S=JSON.parse(pre)}drag={kind:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),vb0:{...vb},c0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};renderPlan();return}
+  if(ptrs.size>2)return;
+  const P0=pt(e);pre=JSON.stringify(S);
+  if(mode==='place'&&armed){
+    const x=r2(snapTo(P0.x,.1)),y=r2(snapTo(P0.y,.1));
+    if(x<-.5||y<-.5||x>S.project.w+.5||y>S.project.h+.5){drag={kind:'pan',sx:e.clientX,sy:e.clientY,vb0:{...vb}};return}
+    const id=uid();act(()=>S.plants.push({id,c:armed,x,y}));sel={t:'p',id};drag=null;renderAll();return;
+  }
+  if(mode==='zone'){const x=snapTo(P0.x,.25),y=snapTo(P0.y,.25);drag={kind:'draw',x0:x,y0:y,z:{id:uid(),k:zoneKind,x,y,w:0,h:0}};return}
+  const t=e.target.closest('[data-id],[data-h]');
+  if(t&&t.dataset.h){const z=S.zones.find(o=>o.id===t.dataset.h);sel={t:'z',id:z.id};drag={kind:'resize',z,changed:false}}
+  else if(t){sel={t:t.dataset.t,id:t.dataset.id};const o=selObj();drag={kind:'move',o,step:sel.t==='p'?.1:.25,dx:P0.x-o.x,dy:P0.y-o.y,changed:false}}
+  else{sel=null;drag={kind:'pan',sx:e.clientX,sy:e.clientY,vb0:{...vb}}}
+  renderPlan();renderInsp();renderTools();
+});
+svg.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)||!drag)return;
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const r=svg.getBoundingClientRect();
+  if(drag.kind==='pinch'){if(ptrs.size<2)return;const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,v0=drag.vb0;
+    const w=Math.min(80,Math.max(2.5,v0.w*drag.d0/d)),h=w*v0.h/v0.w,cm={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    const wx=v0.x+(drag.c0.x-r.left)/r.width*v0.w,wy=v0.y+(drag.c0.y-r.top)/r.height*v0.h;
+    vb={x:wx-(cm.x-r.left)/r.width*w,y:wy-(cm.y-r.top)/r.height*h,w,h};userView=true;applyVB();return}
+  if(drag.kind==='pan'){const v0=drag.vb0;vb.x=v0.x-(e.clientX-drag.sx)/r.width*v0.w;vb.y=v0.y-(e.clientY-drag.sy)/r.height*v0.h;userView=true;applyVB();return}
+  const P1=pt(e);
+  if(drag.kind==='move'){const nx=r2(snapTo(P1.x-drag.dx,drag.step)),ny=r2(snapTo(P1.y-drag.dy,drag.step));if(nx!==drag.o.x||ny!==drag.o.y){drag.o.x=nx;drag.o.y=ny;drag.changed=true;renderPlan()}}
+  else if(drag.kind==='resize'){const z=drag.z,w=Math.max(.5,r2(snapTo(P1.x,.25)-z.x)),h=Math.max(.5,r2(snapTo(P1.y,.25)-z.y));if(w!==z.w||h!==z.h){z.w=w;z.h=h;drag.changed=true;renderPlan()}}
+  else if(drag.kind==='draw'){const x=snapTo(P1.x,.25),y=snapTo(P1.y,.25),z=drag.z;z.x=Math.min(x,drag.x0);z.y=Math.min(y,drag.y0);z.w=r2(Math.abs(x-drag.x0));z.h=r2(Math.abs(y-drag.y0));renderPlan()}
+});
+function endPtr(e){
+  ptrs.delete(e.pointerId);if(!drag)return;
+  if(drag.kind==='pinch'){if(ptrs.size===0)drag=null;return}
+  const d=drag;drag=null;
+  if(d.kind==='draw'){if(d.z.w>=.5&&d.z.h>=.5){act(()=>S.zones.push(d.z));sel={t:'z',id:d.z.id};mode='select'}renderAll();return}
+  if((d.kind==='move'||d.kind==='resize')&&d.changed){hist.push(pre);fut=[];save()}
+  renderAll();
+}
+svg.addEventListener('pointerup',endPtr);
+svg.addEventListener('pointercancel',endPtr);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)))},{passive:false});
+
+const luzIco=l=>l==='sol'?'<svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.5" fill="#e0a03a"/><g stroke="#e0a03a" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>'
+  :l==='media'?'<svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>'
+  :'<svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="currentColor"/></svg>';
+
+function renderTop(){
+  $('#projName').textContent=`${S.project.cliente||'Sin cliente'} · ${num(S.project.w)} × ${num(S.project.h)} m`;
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+function renderPlan(){svg.innerHTML=planBody(true);const h=$('#hint');
+  if(mode==='place'&&armed){const c=catMap()[armed];h.hidden=false;h.innerHTML=`<span>Toca el plano para plantar <b>${esc(c?c.n:'')}</b></span><button class="btn" data-act="done">Listo</button>`}
+  else if(mode==='zone'){h.hidden=false;h.innerHTML=`<span>Arrastra para dibujar una zona de <b>${esc(ZK[zoneKind].n.toLowerCase())}</b></span><button class="btn" data-act="done">Listo</button>`}
+  else h.hidden=true}
+function renderTools(){
+  $('#tools').innerHTML=`<button class="btn ${mode==='select'?'on':''}" data-act="mode" data-m="select">Mover</button>
+  <button class="btn ${mode==='zone'?'on':''}" data-act="mode" data-m="zone">Dibujar zona</button>
+  <button class="btn" data-act="undo" ${hist.length?'':'disabled'}>Deshacer</button>
+  <button class="btn" data-act="redo" ${fut.length?'':'disabled'}>Rehacer</button>
+  <span class="sp"></span>
+  ${sel?`<button class="btn" data-act="dup">Duplicar</button><button class="btn warn" data-act="del">Borrar</button>`:''}
+  <button class="btn" data-act="fit">Encuadrar</button>`;
+}
+function renderPal(){
+  const cat=S.cat.plants.filter(c=>(luzF==='todas'||c.luz===luzF)&&(!q||(c.n+' '+c.sci).toLowerCase().includes(q.toLowerCase()))),counts=calc().counts;
+  $('#pal').innerHTML=`<p class="lbl">Zonas</p><div class="chips">${Object.keys(ZK).map(k=>`<button class="chip ${mode==='zone'&&zoneKind===k?'on':''}" data-act="zk" data-k="${k}"><i style="background:${ZK[k].sw}"></i>${ZK[k].n.split(' ')[0]}</button>`).join('')}</div>
+  <p class="lbl">Plantas</p>
+  <input class="search" id="q" type="search" placeholder="Buscar planta" value="${esc(q)}" autocomplete="off">
+  <div class="chips" style="margin-top:8px">${[['todas','Todas'],['sol','Sol'],['media','Media sombra'],['sombra','Sombra']].map(([k,t])=>`<button class="chip ${luzF===k?'on':''}" data-act="luz" data-l="${k}">${t}</button>`).join('')}</div>
+  <div class="plist">${cat.map(c=>{const s=Math.max(14,Math.min(30,10+c.d*7));return`<button class="pitem ${armed===c.id&&mode==='place'?'on':''}" data-act="arm" data-pid="${esc(c.id)}"><span class="dot" style="background:${esc(c.col)};width:${s}px;height:${s}px"></span><span><b>${esc(c.n)}</b><small>${luzIco(c.luz)}${LUZ[c.luz]} · ${num(c.d)} m</small></span><span class="n">${counts[c.id]?'× '+counts[c.id]:''}</span></button>`}).join('')||'<p class="ok">Ninguna planta coincide.</p>'}</div>`;
+}
+function renderInsp(){
+  const o=selObj(),el=$('#insp');
+  if(o&&sel.t==='p'){const c=catMap()[o.c];
+    el.innerHTML=`<p class="lbl">Planta seleccionada</p><h2 style="font-size:28px">${esc(c.n)}</h2><p class="ok" style="font-style:italic">${esc(c.sci)}</p>
+    <div class="kv" style="margin:14px 0"><span>Tamaño adulto</span><span>${num(c.d)} m de diámetro</span><span>Luz</span><span>${luzIco(c.luz)}${LUZ[c.luz]}</span><span>Riego</span><span>${RIEGO[c.riego]}</span><span>Tiempo de plantación</span><span>${c.min} min</span><span>Formato</span><span>${esc(c.fmt)}</span></div>
+    <label class="field"><span>Cambiar por</span><select id="ps" data-ps="1">${S.cat.plants.map(x=>`<option value="${esc(x.id)}" ${x.id===o.c?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label>
+    <div class="inline"><button class="btn" data-act="dup">Duplicar</button><button class="btn warn" data-act="del">Borrar</button><button class="btn" data-act="desel">Cerrar</button></div>`;return}
+  if(o&&sel.t==='z'){const a=o.w*o.h,mats=ZK[o.k].mats;
+    el.innerHTML=`<p class="lbl">Zona seleccionada</p><h2 style="font-size:28px">${esc(ZK[o.k].n)}</h2><p class="big" style="margin:10px 0 14px">${num(a)} m²</p>
+    <label class="field"><span>Tipo de zona</span><select id="zk" data-z="k">${Object.keys(ZK).map(k=>`<option value="${k}" ${k===o.k?'selected':''}>${ZK[k].n}</option>`).join('')}</select></label>
+    <div class="row2"><label class="field"><span>Ancho (m)</span><input id="zw" data-z="w" type="number" step="any" inputmode="decimal" value="${o.w}"></label><label class="field"><span>Largo (m)</span><input id="zh" data-z="h" type="number" step="any" inputmode="decimal" value="${o.h}"></label></div>
+    ${mats.length?`<p class="lbl">Materiales de esta zona</p><div class="kv">${mats.map(([m,f])=>{const d=S.cat.mats[m],qq=a*f;return`<span>${esc(d.n)}</span><span>${num(qq,2)} ${d.u}${d.pack?` · ${Math.ceil(qq/d.packSize)} ${esc(d.pack.split(' ')[0])}s`:''}</span>`}).join('')}</div>`:o.k==='sombra'?'<p class="ok">Marca dónde da sombra. Te aviso si una planta de sol queda aquí, o una de sombra queda fuera.</p>':''}
+    <div class="inline"><button class="btn warn" data-act="del">Borrar zona</button><button class="btn" data-act="desel">Cerrar</button></div>`;return}
+  const c=calc(),w=warnings();
+  el.innerHTML=`<p class="lbl">Proyecto</p>
+  <label class="field"><span>Cliente</span><input id="pc" data-f="project.cliente" value="${esc(S.project.cliente)}"></label>
+  <label class="field"><span>Dirección</span><input id="pd" data-f="project.dir" value="${esc(S.project.dir)}"></label>
+  <div class="row2"><label class="field"><span>Ancho (m)</span><input id="pw" data-f="project.w" type="number" step="any" inputmode="decimal" value="${S.project.w}"></label><label class="field"><span>Largo (m)</span><input id="ph" data-f="project.h" type="number" step="any" inputmode="decimal" value="${S.project.h}"></label></div>
+  <div class="est"><p>Mano de obra estimada</p><p class="big" style="color:var(--ink);margin:4px 0">${money(c.lab)}</p><p>≈ ${num(c.hours)} h de trabajo · ${c.nPlants} plantas · ${num(Object.entries(c.areas).filter(([k])=>!ZK[k].overlay&&k!=='terraza').reduce((a,[,v])=>a+v,0))} m² de zonas</p></div>
+  <p class="lbl">Avisos</p>${w.length?`<div class="warns">${w.map(x=>`<button data-act="selp" data-id="${x.id}">${esc(x.t)}</button>`).join('')}</div>`:'<p class="ok">Todo en orden: cada planta está en su luz y con espacio para crecer.</p>'}
+  <p class="lbl">Foto o vista satelital de fondo</p>
+  <input type="file" id="fotoIn" accept="image/*" hidden>
+  <div class="inline" style="margin-top:0"><button class="btn" data-act="photo">${foto?'Cambiar imagen':'Subir imagen'}</button>${foto?'<button class="btn" data-act="nophoto">Quitar</button>':''}</div>
+  ${foto?`<label class="field" style="margin-top:10px"><span>Transparencia</span><input id="fo" data-f="project.fotoOp" type="range" min=".1" max="1" step=".05" value="${S.project.fotoOp}" style="min-height:44px;padding:0;border:0;background:none"></label>`:'<p class="ok" style="margin-top:6px">Saca una foto desde arriba o una captura del mapa satelital y calza el contorno.</p>'}
+  <p class="sample">Proyecto, plantas y precios de ejemplo.</p>`;
+}
+
+function renderBudget(){
+  const c=calc(),p=S.project,today=new Date().toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'});
+  const shopRow=r=>`<tr><td>${r.col?`<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(r.col)};margin-right:6px"></span>`:''}${esc(r.n)}${r.sci?`<small><i>${esc(r.sci)}</i></small>`:''}</td>
+    <td class="r" data-l="Cantidad">${r.u?`${num(r.q,2)} ${r.u}`:r.qty}</td><td data-l="Presentación">${r.u?(r.pack?`${r.packs} × ${esc(r.pack)}`:`${r.packs} ${r.u}`):esc(r.fmt)}</td>
+    <td class="r" data-l="Precio ref."><input class="pin" id="pr-${esc(r.id)}" ${r.u?`data-cm="${esc(r.id)}"`:`data-cp="${esc(r.id)}"`} data-k="precio" type="number" inputmode="numeric" placeholder="Sin precio" value="${r.precio??''}" aria-label="Precio referencial de ${esc(r.n)}"></td>
+    <td class="r" data-l="Subtotal">${r.sub!=null?money(r.sub):'—'}</td></tr>`;
+  const cat=catMap();
+  $('#bud').innerHTML=`<article class="doc">
+    <div class="dhead"><div><div class="dbrand"><svg><use href="#fern"/></svg>Caro · Agronomía</div><h1>Propuesta de jardín</h1></div>
+    <div class="who"><b style="color:#17321f">${esc(p.cliente||'Cliente')}</b><br>${esc(p.dir||'')}<br>${today}<br>Presupuesto N° ${String(p.num||1).padStart(3,'0')}</div></div>
+    <svg class="docplan" viewBox="-1.3 -1.2 ${p.w+2.6} ${p.h+2.6}" aria-label="Plano del jardín">${planBody(false)}</svg>
+    <div class="legend">${c.plantRows.map(r=>`<span><i style="background:${esc(r.col)}"></i>${esc(r.n)} × ${r.qty}</span>`).join('')}</div>
+    <h2>Mi trabajo</h2><p class="sub">Diseño, preparación del terreno y plantación.</p>
+    <table><thead><tr><th>Ítem</th><th class="r">Monto</th></tr></thead><tbody>
+    ${c.work.map(w=>`<tr><td>${esc(w.t)}${w.d?`<small>${esc(w.d)}</small>`:''}</td><td class="r" data-l="Monto">${money(w.m)}</td></tr>`).join('')}</tbody>
+    <tfoot>${c.abono?`<tr><td>Subtotal</td><td class="r" data-l="Subtotal">${money(c.subtotal)}</td></tr><tr><td style="font-weight:400">Visita y diseño, ya pagado</td><td class="r" data-l="Abonado" style="font-weight:400">− ${money(c.abono)}</td></tr>`:''}
+    <tr class="tot"><td>Total a pagar</td><td class="r" data-l="Total">${money(c.total)}</td></tr>
+    ${S.cfg.mant?`<tr><td style="font-weight:400">Mantención mensual (opcional)</td><td class="r" data-l="Mensual" style="font-weight:400">${money(S.cfg.mantMonto)} / mes</td></tr>`:''}</tfoot></table>
+    <h2>Lista de compras</h2><p class="sub">Esto lo compra el cliente. Los precios son referenciales.</p>
+    <table class="stack"><thead><tr><th>Ítem</th><th class="r">Cantidad</th><th>Presentación</th><th class="r">Precio ref.</th><th class="r">Subtotal</th></tr></thead>
+    <tbody>${c.plantRows.map(shopRow).join('')}${c.matRows.map(shopRow).join('')}</tbody>
+    <tfoot><tr class="tot"><td colspan="4">Total estimado de compras</td><td class="r" data-l="Total">${money(c.known)}</td></tr>${c.missing?`<tr><td colspan="5" style="font-weight:400;color:#a3471f">${c.missing} ${c.missing===1?'ítem':'ítems'} sin precio de referencia: el total real será mayor.</td></tr>`:''}</tfoot></table>
+    <p class="cond">${esc(S.cfg.cond)}</p>
+  </article>
+  <aside class="side">
+    <div class="card"><h3>Tarifas</h3>
+      <div class="row2"><label class="field"><span>Valor hora</span><input id="ch" data-f="cfg.hora" type="number" inputmode="numeric" value="${S.cfg.hora}"></label><label class="field"><span>Horas por jornada</span><input id="cj" data-f="cfg.jornada" type="number" inputmode="numeric" value="${S.cfg.jornada}"></label></div>
+      <label class="field"><span>Visita y diseño</span><input id="cv" data-f="cfg.visita" type="number" inputmode="numeric" value="${S.cfg.visita}"></label>
+      <label class="chk"><input type="checkbox" id="cvp" data-f="cfg.visitaPagada" ${S.cfg.visitaPagada?'checked':''}>La visita ya está pagada</label>
+      <label class="field"><span>Plantación (vacío = calculado: ${money(c.auto)})</span><input id="clo" data-f="cfg.labOverride" type="number" inputmode="numeric" placeholder="${Math.round(c.auto)}" value="${S.cfg.labOverride??''}"></label>
+      <label class="field"><span>Traslado</span><input id="ct" data-f="cfg.traslado" type="number" inputmode="numeric" value="${S.cfg.traslado}"></label>
+      <details><summary>Cómo se calcula la plantación</summary>
+        <div class="kv" style="margin:6px 0 10px"><span>Plantar ${c.nPlants} plantas</span><span>${c.minP} min</span>${Object.entries(c.areas).filter(([k])=>S.cat.zmin[k]>0).map(([k,a])=>`<span>${ZK[k].n}: ${num(a)} m² × ${S.cat.zmin[k]} min</span><span>${Math.round(a*S.cat.zmin[k])} min</span>`).join('')}<span><b>Total</b></span><span><b>${num(c.hours)} h × ${money(S.cfg.hora)}</b></span></div>
+        <p>Los minutos por planta y por m² se ajustan en el Catálogo. El valor hora parte de la primera visita: 2 h por $25.000.</p></details>
+    </div>
+    <div class="card"><h3>Otros cobros</h3>
+      ${S.cfg.extras.map((x,i)=>`<div class="xrow"><input id="xt${i}" data-ex="${i}" data-k="t" placeholder="Ej: retiro de escombros" value="${esc(x.t)}"><input id="xm${i}" data-ex="${i}" data-k="m" type="number" inputmode="numeric" placeholder="Monto" value="${x.m??''}"><button class="x" data-act="delx" data-i="${i}" aria-label="Quitar">×</button></div>`).join('')}
+      <button class="btn" data-act="addx">Agregar cobro</button>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="cm" data-f="cfg.mant" ${S.cfg.mant?'checked':''}>Ofrecer mantención mensual</label>
+      ${S.cfg.mant?`<label class="field"><span>Mantención por mes</span><input id="cmm" data-f="cfg.mantMonto" type="number" inputmode="numeric" value="${S.cfg.mantMonto}"></label>`:''}
+      <label class="field"><span>Condiciones</span><textarea id="cc" data-f="cfg.cond" rows="5">${esc(S.cfg.cond)}</textarea></label>
+    </div>
+    <div class="card"><h3>Enviar</h3><div class="inline" style="margin-top:0"><button class="btn pri" data-act="wa">Copiar para WhatsApp</button><button class="btn" data-act="xls">Copiar para Excel</button></div>
+    <p class="ok" style="margin-top:10px">Excel: pega en una hoja vacía y cada dato queda en su celda.</p></div>
+  </aside>`;
+}
+function renderCat(){
+  const sel2=(id,k,obj,val)=>`<select id="${id}" data-cp="${esc(k)}" data-k="${obj===LUZ?'luz':obj===RIEGO?'riego':'tipo'}">${Object.entries(obj).map(([a,b])=>`<option value="${a}" ${a===val?'selected':''}>${b}</option>`).join('')}</select>`;
+  $('#cat').innerHTML=`<div><h2>Catálogo</h2><p class="lead">Lo que Caro conoce y usa. Cada planta trae su tamaño adulto (así se dibuja en el plano), su luz para los avisos y los minutos que toma plantarla, que alimentan el presupuesto. El precio es opcional: anótalo cuando lo averigües.</p></div>
+  <div><div class="inline" style="margin:0 0 10px;justify-content:space-between;align-items:center"><h3 class="disp" style="font-size:22px">Plantas</h3><button class="btn pri" data-act="addp">Agregar planta</button></div>
+  <div class="ct scroll"><table><thead><tr><th></th><th>Nombre</th><th>Nombre científico</th><th class="r">Diámetro (m)</th><th>Luz</th><th>Riego</th><th>Tipo</th><th class="r">Min. plantar</th><th>Formato</th><th class="r">Precio ref.</th><th></th></tr></thead><tbody>
+  ${S.cat.plants.map(c=>{const k=esc(c.id);return`<tr><td><input type="color" id="cc-${k}" data-cp="${k}" data-k="col" value="${esc(c.col)}" aria-label="Color"></td><td><input id="cn-${k}" data-cp="${k}" data-k="n" value="${esc(c.n)}"></td><td><input id="cs-${k}" data-cp="${k}" data-k="sci" value="${esc(c.sci)}" style="font-style:italic"></td><td><input class="num" id="cd-${k}" data-cp="${k}" data-k="d" type="number" step="any" inputmode="decimal" value="${c.d}"></td><td>${sel2('cl-'+k,c.id,LUZ,c.luz)}</td><td>${sel2('cr-'+k,c.id,RIEGO,c.riego)}</td><td>${sel2('ct-'+k,c.id,TIPO,c.tipo)}</td><td><input class="num" id="cm-${k}" data-cp="${k}" data-k="min" type="number" inputmode="numeric" value="${c.min}"></td><td><input id="cf-${k}" data-cp="${k}" data-k="fmt" value="${esc(c.fmt)}"></td><td><input class="num" id="cp-${k}" data-cp="${k}" data-k="precio" type="number" inputmode="numeric" placeholder="—" value="${c.precio??''}"></td><td><button class="x" data-act="delp" data-pid="${k}" aria-label="Quitar ${esc(c.n)}">×</button></td></tr>`}).join('')}
+  </tbody></table></div></div>
+  <div class="bud" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+  <div><h3 class="disp" style="font-size:22px;margin-bottom:10px">Materiales</h3><div class="ct scroll"><table style="min-width:440px"><thead><tr><th>Material</th><th>Se vende en</th><th class="r">Precio ref.</th></tr></thead><tbody>
+  ${Object.entries(S.cat.mats).map(([k,m])=>`<tr><td><input id="mn-${k}" data-cm="${k}" data-k="n" value="${esc(m.n)}"></td><td style="padding:14px 8px">${m.pack?esc(m.pack):'por '+m.u}</td><td><input class="num" id="mp-${k}" data-cm="${k}" data-k="precio" type="number" inputmode="numeric" placeholder="—" value="${m.precio??''}"></td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div><h3 class="disp" style="font-size:22px;margin-bottom:10px">Minutos de trabajo por m²</h3><div class="ct scroll"><table style="min-width:440px"><thead><tr><th>Zona</th><th>Incluye</th><th class="r">Min/m²</th></tr></thead><tbody>
+  ${Object.keys(ZK).filter(k=>!ZK[k].overlay&&k!=='terraza').map(k=>`<tr><td style="padding:14px 8px">${ZK[k].n}</td><td style="padding:14px 8px;color:var(--muted);font-size:14px">${ZK[k].mats.map(([m,f])=>`${S.cat.mats[m].n.toLowerCase()} ${S.cat.mats[m].u==='m³'?Math.round(f*100)+' cm':''}`).join(', ')}</td><td><input class="num" id="zm-${k}" data-zm="${k}" type="number" inputmode="numeric" value="${S.cat.zmin[k]}"></td></tr>`).join('')}
+  </tbody></table></div></div></div>
+  <p class="sample">Precios, tiempos y tamaños de ejemplo: son un punto de partida para ajustar.</p>`;
+}
+
+function renderAll(){
+  const ae=document.activeElement,fid=ae&&ae.id;let ss=null;try{ss=ae.selectionStart}catch(_){}
+  renderTop();
+  if(view==='plano'){renderTools();renderPlan();renderPal();renderInsp()}
+  else if(view==='presupuesto')renderBudget();else renderCat();
+  if(fid){const el=document.getElementById(fid);if(el&&el!==ae){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(_){}}}
+}
+function showView(){
+  const h=location.hash.slice(1);view=['plano','presupuesto','catalogo'].includes(h)?h:'plano';
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id==='v-'+view));
+  renderAll();if(view==='plano'&&!lastW)requestAnimationFrame(fit);
+}
+function setPath(o,path,v){const ks=path.split('.');let t=o;ks.slice(0,-1).forEach(k=>t=t[k]);t[ks[ks.length-1]]=v}
+function readVal(el){if(el.type==='checkbox')return el.checked;if(el.type==='number'||el.type==='range'){const v=parseFloat(String(el.value).replace(',','.'));return isNaN(v)?null:v}return el.value}
+
+function loadPhoto(file){if(!file)return;const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);foto=cv.toDataURL('image/jpeg',.82);try{localStorage.setItem(SKEY+'-foto',foto)}catch(_){toast('La imagen es muy grande para guardarla en este navegador')}renderAll()};img.src=rd.result};rd.readAsDataURL(file)}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(_){toast('No se pudo copiar en este navegador')}}
+function waText(){const c=calc(),p=S.project;let t=`Hola ${p.cliente}! Te comparto la propuesta para tu jardín.\n\n*Mi trabajo*\n`;
+  c.work.forEach(w=>t+=`• ${w.t}: ${money(w.m)}\n`);if(c.abono)t+=`• Ya pagado (visita): − ${money(c.abono)}\n`;t+=`*Total: ${money(c.total)}*\n`;
+  if(S.cfg.mant)t+=`Mantención mensual opcional: ${money(S.cfg.mantMonto)}\n`;
+  t+=`\n*Lista de compras* (la compras tú)\n`;c.plantRows.forEach(r=>t+=`• ${r.qty} ${r.n} (${r.fmt})\n`);c.matRows.forEach(r=>t+=`• ${r.n}: ${r.pack?`${r.packs} × ${r.pack}`:`${r.packs} ${r.u}`}\n`);
+  if(c.known)t+=`Estimado: ${money(c.known)}${c.missing?' + ítems sin precio':''}\n`;return t}
+function xlsText(){const c=calc(),p=S.project,T=a=>a.join('\t');const L=[T(['Propuesta de jardín']),T(['Cliente',p.cliente]),T(['Dirección',p.dir]),T(['Fecha',new Date().toLocaleDateString('es-CL')]),'',T(['MI TRABAJO','','Monto'])];
+  c.work.forEach(w=>L.push(T([w.t,w.d,Math.round(w.m)])));if(c.abono)L.push(T(['Ya pagado','',-c.abono]));L.push(T(['Total a pagar','',Math.round(c.total)]),'',T(['LISTA DE COMPRAS','Cantidad','Unidad','Presentación','Precio ref.','Subtotal']));
+  c.plantRows.forEach(r=>L.push(T([r.n,r.qty,'u',r.fmt,r.precio??'',r.sub??''])));c.matRows.forEach(r=>L.push(T([r.n,String(r2(r.q)).replace('.',','),r.u,r.pack?`${r.packs} × ${r.pack}`:'',r.precio??'',r.sub??''])));
+  L.push(T(['Total estimado','','','','',c.known]));return L.join('\n')}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset;
+  switch(d.act){
+    case 'arm':if(armed===d.pid&&mode==='place'){armed=null;mode='select'}else{armed=d.pid;mode='place';sel=null}renderAll();break;
+    case 'zk':if(mode==='zone'&&zoneKind===d.k)mode='select';else{zoneKind=d.k;mode='zone';armed=null;sel=null}renderAll();break;
+    case 'mode':mode=d.m;armed=null;renderAll();break;
+    case 'done':mode='select';armed=null;renderAll();break;
+    case 'luz':luzF=d.l;renderPal();break;
+    case 'undo':undo();break;case 'redo':redo();break;case 'fit':fit();break;
+    case 'desel':sel=null;renderAll();break;
+    case 'selp':sel={t:'p',id:d.id};renderAll();break;
+    case 'del':{const s=sel;sel=null;act(()=>{if(s.t==='p')S.plants=S.plants.filter(x=>x.id!==s.id);else S.zones=S.zones.filter(x=>x.id!==s.id)});break}
+    case 'dup':{const o=selObj();if(!o)break;const n={...o,id:uid(),x:r2(o.x+(sel.t==='p'?.5:1)),y:r2(o.y+(sel.t==='p'?.3:1))};act(()=>(sel.t==='p'?S.plants:S.zones).push(n));sel={t:sel.t,id:n.id};renderAll();break}
+    case 'photo':$('#fotoIn').click();break;
+    case 'nophoto':foto=null;try{localStorage.removeItem(SKEY+'-foto')}catch(_){}renderAll();break;
+    case 'addx':act(()=>S.cfg.extras.push({t:'',m:null}));break;
+    case 'delx':act(()=>S.cfg.extras.splice(+d.i,1));break;
+    case 'addp':act(()=>S.cat.plants.unshift({id:uid(),n:'Nueva planta',sci:'',d:.6,luz:'sol',riego:'medio',tipo:'arbusto',min:15,fmt:'Bolsa 3 L',precio:null,col:'#5e8a68'}));break;
+    case 'delp':if(S.plants.some(p=>p.c===d.pid)){toast('Esa planta está en el plano: quítala de ahí primero');break}act(()=>S.cat.plants=S.cat.plants.filter(c=>c.id!==d.pid));break;
+    case 'wa':copy(waText(),'Copiado: pégalo en WhatsApp');break;
+    case 'xls':copy(xlsText(),'Copiado: pégalo en una hoja de Excel');break;
+    case 'newdlg':$('#ov').classList.add('show');$('#nCli').focus();break;
+    case 'closedlg':$('#ov').classList.remove('show');break;
+    case 'create':{const w=parseFloat($('#nW').value.replace(',','.'))||10,h=parseFloat($('#nH').value.replace(',','.'))||8;
+      act(()=>{S.project={cliente:$('#nCli').value.trim(),dir:$('#nDir').value.trim(),w,h,fotoOp:.5,num:(S.project.num||1)+1};S.zones=[];S.plants=[];S.cfg.extras=[];S.cfg.labOverride=null});
+      foto=null;try{localStorage.removeItem(SKEY+'-foto')}catch(_){}sel=null;$('#ov').classList.remove('show');location.hash='plano';lastW=0;showView();toast('Proyecto creado');break}
+    case 'sample':act(()=>{S=sample(S)});sel=null;$('#ov').classList.remove('show');location.hash='plano';lastW=0;showView();break;
+  }
+});
+document.addEventListener('change',e=>{
+  const el=e.target,d=el.dataset,v=readVal(el);
+  if(el.id==='fotoIn'){loadPhoto(el.files[0]);return}
+  if(d.f){if((d.f==='project.w'||d.f==='project.h')&&!(v>0))return renderAll();act(()=>setPath(S,d.f,v));if(d.f==='project.w'||d.f==='project.h')fit()}
+  else if(d.z){const z=selObj();if(z)act(()=>{z[d.z]=d.z==='k'?v:Math.max(.5,v||.5)})}
+  else if(d.ps){const p=selObj();if(p)act(()=>p.c=v)}
+  else if(d.cp){const c=S.cat.plants.find(x=>x.id===d.cp);if(c)act(()=>c[d.k]=(d.k==='d'?Math.max(.1,v||.1):d.k==='min'?(v||0):v))}
+  else if(d.cm){act(()=>S.cat.mats[d.cm][d.k]=v)}
+  else if(d.zm){act(()=>S.cat.zmin[d.zm]=v||0)}
+  else if(d.ex!=null){act(()=>S.cfg.extras[+d.ex][d.k]=v)}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){q=e.target.value;renderPal();const el=$('#q');el.focus();el.setSelectionRange(q.length,q.length)}
+  else if(e.target.id==='fo'){S.project.fotoOp=+e.target.value;renderPlan()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,select,textarea'))return;
+  if(view!=='plano')return;
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
+  else if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();const s=sel;sel=null;act(()=>{if(s.t==='p')S.plants=S.plants.filter(x=>x.id!==s.id);else S.zones=S.zones.filter(x=>x.id!==s.id)})}
+  else if(e.key==='Escape'){mode='select';armed=null;sel=null;renderAll()}
+});
+window.addEventListener('hashchange',showView);
+
+function start(data){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(SKEY))}catch(_){}
+  S=data&&data.v?data:saved&&saved.v?saved:sample();
+  try{foto=localStorage.getItem(SKEY+'-foto')}catch(_){}
+  showView();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
