@@ -1,4 +1,4 @@
-import { formaOf, type Forma, type PlantDef } from '../../shared/jardin.ts'
+import { formaOf, type Forma, type PlantDef } from './shared.ts'
 
 // Dibujos de plantas para el plano, vistos desde arriba como en un plano de paisajismo.
 // Cada uno ocupa el diámetro adulto (radio r, centrado en 0,0) y se arma con el color

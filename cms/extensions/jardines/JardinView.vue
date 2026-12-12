@@ -4,14 +4,14 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   LUZ, RIEGO, STATUS, ZK, ZONE_KINDS, calc as calcProject, money, num, uid, warnings as projectWarnings, waText, xlsText,
   type Luz, type Plant, type Project, type ProjectData, type ShopRow, type Status, type Zone, type ZoneKind,
-} from '../../shared/jardin.ts'
-import { api, ApiError } from '../api.ts'
-import BudgetDoc from '../jardin/BudgetDoc.vue'
-import PlanCanvas, { type Mode, type Sel } from '../jardin/PlanCanvas.vue'
-import PlantIcon from '../jardin/PlantIcon.vue'
-import { garden, loadSettings, saveSettingsSoon } from '../jardin/settings.ts'
-import { session, toast } from '../store.ts'
-import { uploadImage } from '../upload.ts'
+} from './shared.ts'
+import { api, ApiError } from 'atril-cms/admin'
+import BudgetDoc from './BudgetDoc.vue'
+import PlanCanvas, { type Mode, type Sel } from './PlanCanvas.vue'
+import PlantIcon from './PlantIcon.vue'
+import { garden, loadSettings, saveSettingsSoon } from './settings.ts'
+import { session, toast } from 'atril-cms/admin'
+import { uploadImage } from 'atril-cms/admin'
 
 const route = useRoute()
 const router = useRouter()

@@ -1,4 +1,4 @@
-import { defineConfig, f } from './src/shared/config.ts'
+import { defineConfig, f } from 'atril-cms'
 
 /**
  * Lo que Caro puede editar en su sitio. Los textos de la interfaz (menú, "desliza →",

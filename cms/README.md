@@ -1,43 +1,42 @@
 # CMS de Caro Cerón
 
-Panel donde Caro edita los textos y fotos del sitio. Es una copia de
-[Atril](https://github.com/KevinCastle/atril) con su esquema en `atril.config.ts`
-(la documentación completa está en ese repo).
+Panel donde Caro edita los textos y fotos del sitio y arma los presupuestos de jardines. Usa
+[Atril](https://github.com/KevinCastle/atril-cms) como paquete; aquí está solo lo propio de este sitio:
 
-Corre en Cloudflare como un Worker aparte del sitio, en la misma cuenta:
-D1 (contenido), R2 (fotos) y KV (asistentes conectados).
+- `atril.config.ts`: qué contenido se puede editar.
+- `extensions/`: el planificador de jardines (plano, catálogo y presupuesto).
+  - `api.ts` monta sus rutas en `/api/admin/jardines`.
+  - `panel.ts` agrega "Trabajo → Jardines" al menú.
+  - El código está en `jardines/`.
+- `migrations/`: las tablas del planificador. Se aplican junto con las de Atril.
+- `wrangler.jsonc`: nombres e ids de Cloudflare (Worker, D1, R2, KV).
+- `seed.ts`: el contenido que tenía el sitio en `../src/i18n/es.json`, para cargar una base vacía.
 
 ## Local
 
 ```sh
 pnpm install
 cp .dev.vars.example .dev.vars
-pnpm db:migrate:local
-pnpm importar                                             # carga el contenido de ../src/i18n/es.json
-pnpm user:create --email tu@correo.cl --name "Tu nombre"   # muestra una contraseña
-pnpm dev                                                    # http://localhost:8787
+pnpm seed                                                  # carga el contenido de es.json
+pnpm atril user --email tu@correo.cl --name "Tu nombre"     # muestra una contraseña
+pnpm dev                                                   # http://localhost:8787
 ```
 
-El sitio lee de aquí con `ATRIL_URL=http://localhost:8787 npm run dev` (desde la carpeta de arriba).
+El sitio lee desde aquí con `ATRIL_URL=http://localhost:8787 npm run dev`, desde la carpeta de arriba.
+Al editar algo en `extensions/`, el panel se recompila solo.
 
-## Producción (una vez)
+## Producción
 
-```sh
-npx wrangler login
-npx wrangler d1 create carolina-ceron-cms        # copia el database_id en wrangler.jsonc
-npx wrangler r2 bucket create carolina-ceron-media
-npx wrangler kv namespace create OAUTH_KV        # copia el id en wrangler.jsonc
-pnpm run deploy                                  # compila el panel, migra D1 y publica el Worker
-pnpm importar --remote                           # carga el contenido actual del sitio, ya publicado
-pnpm user:create --email caro@correo.cl --name "Caro" --remote
-npx wrangler secret put DEPLOY_HOOK_URL          # deploy hook del sitio: lo reconstruye al publicar
-```
+Ya está desplegado en `https://carolina-ceron-cms.kevinacastles.workers.dev`, con el secreto
+`DEPLOY_HOOK_URL` apuntando al deploy hook de Pages.
 
-Después, en Cloudflare: *Workers → carolina-ceron-cms → Settings → Domains & Routes* →
-`cms.carolinaceron.cl`.
+- Publicar cambios: `pnpm run deploy`. Lleva `run`, porque `pnpm deploy` es otro comando.
+- Actualizar Atril: `pnpm update atril` y luego `pnpm run deploy`.
+- Crear o resetear una cuenta: `pnpm atril user --email … --name … --remote`.
+- Otros comandos de wrangler: `pnpm atril wrangler …`, por ejemplo `secret put` o `tail`.
 
 ## Cambiar lo que se puede editar
 
-1. Edita `atril.config.ts` (campos y secciones).
+1. Edita `atril.config.ts`.
 2. Ajusta `withAtril()` en `../src/lib/content.ts`, que traduce lo de Atril al formato del sitio.
-3. `pnpm run deploy` aquí y vuelve a publicar el sitio.
+3. Corre `pnpm run deploy` aquí y vuelve a publicar el sitio.

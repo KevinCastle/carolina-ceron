@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { plantGlyph, seedOf } from './glyphs.ts'
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { ZK, formaOf, num, speciesCodes, uid, type PlantDef, type ProjectData, type Settings, type Zone, type ZoneKind } from '../../shared/jardin.ts'
+import { ZK, formaOf, num, speciesCodes, uid, type PlantDef, type ProjectData, type Settings, type Zone, type ZoneKind } from './shared.ts'
 
 export type Sel = { t: 'p' | 'z'; id: string } | null
 export type Mode = 'select' | 'place' | 'zone'

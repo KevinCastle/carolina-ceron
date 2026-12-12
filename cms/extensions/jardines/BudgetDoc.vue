@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { money, num, type Calc, type ProjectData, type Settings, type ShopRow } from '../../shared/jardin.ts'
+import { money, num, type Calc, type ProjectData, type Settings, type ShopRow } from './shared.ts'
 import PlanCanvas from './PlanCanvas.vue'
 import PlantIcon from './PlantIcon.vue'
 

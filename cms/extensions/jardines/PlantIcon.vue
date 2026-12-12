@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { PlantDef } from '../../shared/jardin.ts'
+import type { PlantDef } from './shared.ts'
 import { plantGlyph } from './glyphs.ts'
 
 /** La planta tal como se dibuja en el plano, en miniatura (para listas y leyendas). */

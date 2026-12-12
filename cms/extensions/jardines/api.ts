@@ -1,9 +1,5 @@
-import { Hono } from 'hono'
-import { HTTPException } from 'hono/http-exception'
-import * as z from 'zod'
-import { defaultSettings, newProject, type ProjectData, type Settings, type Status } from '../shared/jardin.ts'
-import { id, now } from './content.ts'
-import type { AppEnv } from './types.ts'
+import { defaultSettings, newProject, type ProjectData, type Settings, type Status } from './shared.ts'
+import { HTTPException, Hono, id, now, z, type AppEnv } from 'atril-cms/worker'
 
 // Planificador de jardines: proyectos (plano + presupuesto) y catálogo. Solo para el panel.
 

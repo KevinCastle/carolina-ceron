@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { STATUS, type Project, type ProjectListItem, type Status } from '../../shared/jardin.ts'
-import { api, ApiError } from '../api.ts'
-import { timeAgo, toast } from '../store.ts'
+import { STATUS, type Project, type ProjectListItem, type Status } from './shared.ts'
+import { api, ApiError } from 'atril-cms/admin'
+import { timeAgo, toast } from 'atril-cms/admin'
 
 const router = useRouter()
 const items = ref<ProjectListItem[]>([])

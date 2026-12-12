@@ -1,12 +1,17 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "carolina-ceron-cms",
-  "main": "src/worker/index.ts",
+  // Atril viene como paquete. Lo propio de este sitio: atril.config.ts, extensions/ y migrations/.
+  "main": "node_modules/atril-cms/src/worker/index.ts",
+  // .atril/ lo arma el comando atril (pnpm dev / pnpm run deploy).
+  "alias": {
+    "atril-site-config": "./atril.config.ts",
+    "atril-site-api": "./.atril/api.ts"
+  },
   "compatibility_date": "2026-12-01",
   // Impide que la verificación de asistentes (Client ID Metadata Documents) llegue a redes internas.
   "compatibility_flags": ["global_fetch_strictly_public"],
   "assets": {
-    "directory": "dist/admin",
+    "directory": ".atril/admin",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*", "/media/*", "/mcp", "/mcp/*", "/authorize", "/oauth/*", "/.well-known/*"]
@@ -20,7 +25,8 @@
       "database_name": "carolina-ceron-cms",
       // Reemplaza por el id que entrega `wrangler d1 create carolina-ceron-cms`
       "database_id": "e5768fa0-7849-4441-90c7-b516bb2c81c1",
-      "migrations_dir": "migrations"
+      // Las de Atril más las de este sitio (migrations/).
+      "migrations_dir": ".atril/migrations"
     }
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "carolina-ceron-media" }],

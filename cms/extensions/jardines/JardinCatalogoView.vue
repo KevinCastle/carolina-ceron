@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import PlantIcon from '../jardin/PlantIcon.vue'
-import { FORMA, LUZ, RIEGO, TIPO, ZK, ZONE_KINDS, money, uid, type MatKey, type PlantDef } from '../../shared/jardin.ts'
-import { garden, loadSettings, saveSettingsSoon } from '../jardin/settings.ts'
+import PlantIcon from './PlantIcon.vue'
+import { FORMA, LUZ, RIEGO, TIPO, ZK, ZONE_KINDS, money, uid, type MatKey, type PlantDef } from './shared.ts'
+import { garden, loadSettings, saveSettingsSoon } from './settings.ts'
 
 const loading = ref(true)
 onMounted(async () => {
