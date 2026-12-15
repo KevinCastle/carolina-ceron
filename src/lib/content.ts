@@ -243,7 +243,7 @@ function buildContent(ui: UiContent, cms: AtrilContent): SiteContent {
       primaryCta: portada.boton,
       secondaryCta: portada.boton_secundario,
       handNote: portada.nota,
-      // El sello gira: el texto se repite y se separa con ✺ para que cierre el círculo.
+      // El sello es circular: el texto se repite y se separa con ✺ para que cierre el círculo.
       stamp: `${toLines(portada.sello).join(' ✺ ').toUpperCase()} ✺ `,
       card: { title: portada.ficha_titulo, rows: portada.ficha.map((r) => ({ label: r.etiqueta, value: r.valor })) },
     },

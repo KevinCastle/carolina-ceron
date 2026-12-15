@@ -18,7 +18,7 @@ const lastLine = hero.titleLines.length - 1;
 
   <div class="hero-body container">
     <div class="hero-copy">
-      <span class="badge"><span class="badge-dot"></span>{hero.badge}</span>
+      {hero.badge && <span class="badge"><span class="badge-dot"></span>{hero.badge}</span>}
 
       <h1 class="hero-title">
         {hero.titleLines.map((line, i) => (
@@ -75,7 +75,7 @@ const lastLine = hero.titleLines.length - 1;
         <rect class="pot" x="78" y="300" width="144" height="28" rx="5" />
       </svg>
 
-      <div class="stamp spin" aria-hidden="true">
+      <div class="stamp" aria-hidden="true">
         <svg viewBox="0 0 120 120">
           <defs><path id="stamp-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs>
           <text font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor"><textPath href="#stamp-circle" textLength="274" lengthAdjust="spacing">{hero.stamp}</textPath></text>
@@ -197,7 +197,6 @@ const lastLine = hero.titleLines.length - 1;
     border-radius: var(--radius-pill);
     background: var(--lime-300);
     color: var(--moss-900);
-    animation: spin 24s linear infinite;
   }
   .stamp svg { width: 100%; height: 100%; }
 
@@ -274,5 +273,7 @@ const lastLine = hero.titleLines.length - 1;
     .hero-visual { display: contents; }
     .blob, .plant-illo, .ficha { display: none; }
     .stamp { width: 84px; height: 84px; left: auto; right: 10%; top: 132px; }
+    /* Sin etiqueta el título sube lo que medía la etiqueta más el espacio que la separaba. */
+    .hero-body:not(:has(.badge)) .stamp { top: 80px; }
   }
 </style>

@@ -49,7 +49,7 @@ const { contactSection: section, contact } = content;
           <div class="bubble bubble--in">{section.chat.reply}</div>
         </div>
       </div>
-      <span class="chat-note hand">{section.handNote}</span>
+      {section.handNote && <span class="chat-note hand">{section.handNote}</span>}
     </div>
   </div>
 </section>

@@ -30,7 +30,7 @@ export default defineConfig({
       label: 'Portada',
       description: 'Lo primero que ve quien entra al sitio.',
       fields: {
-        etiqueta: f.text({ label: 'Etiqueta sobre el título', max: 50, placeholder: 'Visitas a domicilio · Santiago' }),
+        etiqueta: f.text({ label: 'Etiqueta sobre el título (opcional)', help: 'Si la dejas vacía, no aparece.', max: 50, placeholder: 'Visitas a domicilio · Santiago' }),
         titulo: f.textarea({ label: 'Título', help: RESALTADO, required: true, rows: 3, max: 60 }),
         bajada: f.textarea({ label: 'Texto bajo el título', help: 'Dos o tres frases sobre lo que haces.', required: true, max: 260, rows: 4 }),
         bajada_movil: f.textarea({
@@ -207,7 +207,7 @@ export default defineConfig({
         titulo: f.textarea({ label: 'Título de la sección', help: RESALTADO, required: true, rows: 2, max: 50 }),
         bajada: f.textarea({ label: 'Texto de la sección', max: 200, rows: 3 }),
         boton: f.text({ label: 'Botón de WhatsApp', required: true, max: 30 }),
-        nota: f.text({ label: 'Nota escrita a mano', help: 'Bajo la vista previa del chat.', max: 30 }),
+        nota: f.text({ label: 'Nota escrita a mano (opcional)', help: 'Bajo la vista previa del chat. Si la dejas vacía, no aparece.', max: 30 }),
         chat_nombre: f.text({ label: 'Nombre en el chat de ejemplo', required: true, max: 30 }),
         chat_respuesta: f.textarea({
           label: 'Tu respuesta en el chat de ejemplo',

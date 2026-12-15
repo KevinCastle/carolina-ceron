@@ -1,6 +1,6 @@
 {
   "portada": {
-    "etiqueta": "Ingeniera agrónoma UC · Visitas a domicilio",
+    "etiqueta": "",
     "titulo": "Tus plantas,\nen {buenas}\n{manos.}",
     "bajada": "Voy a tu casa, descubro qué le pasa a tu jardín, huerto o plantas de interior y te dejo un plan simple para que vuelvan a crecer sanas.",
     "bajada_movil": "Voy a tu casa, descubro qué le pasa a tu jardín o tus plantas y te dejo un plan simple para que vuelvan a crecer sanas.",
@@ -190,7 +190,7 @@
     "titulo": "¿Tu planta\nse ve triste?",
     "bajada": "Escríbeme por WhatsApp con una foto y te cuento qué le pasa y cómo la podemos ayudar.",
     "boton": "Escríbeme por WhatsApp",
-    "nota": "así de simple ✿",
+    "nota": "",
     "chat_nombre": "Carolina Cerón",
     "chat_respuesta": "¡Hola! Ya la vi. Cuéntame dónde está ubicada y cada cuánto la riegas."
   },

@@ -81,11 +81,10 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .mq, .spin { animation: none !important; }
+  .mq { animation: none !important; }
   .btn:hover { transform: none; }
 }
 
