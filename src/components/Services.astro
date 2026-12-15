@@ -1,12 +1,15 @@
 ---
 import Icon from './Icon.astro';
+import PlanBand from './PlanBand.astro';
 import { serviceSpan } from '../lib/content';
 import type { SiteContent } from '../lib/types';
 
 interface Props {
   content: SiteContent['services'];
+  plan: SiteContent['plan'];
+  contact: SiteContent['contact'];
 }
-const { content } = Astro.props;
+const { content, plan, contact } = Astro.props;
 const total = content.items.length;
 ---
 <section id="servicios" class="services container" aria-labelledby="servicios-title">
@@ -36,6 +39,8 @@ const total = content.items.length;
       </article>
     ))}
   </div>
+
+  {plan.show && <PlanBand plan={plan} contact={contact} />}
 </section>
 
 <style>

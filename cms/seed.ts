@@ -4,6 +4,18 @@
  */
 import site from '../src/i18n/es.json' with { type: 'json' }
 
+// En es.json la polaroid lleva el nombre corto; en el panel se guarda la clave del servicio.
+const SHORT: Record<string, string> = {
+  'Rescate de plantas': 'diagnostico',
+  'Control de plagas': 'plagas',
+  Trasplantes: 'trasplantes',
+  Jardines: 'mantencion',
+  Hortalizas: 'huertos',
+  Nutrición: 'nutricion',
+  Asesoría: 'asesoria',
+}
+const categoryKey = (label: string) => SHORT[label] ?? 'diagnostico'
+
 const lines = (list: string[]) => list.join('\n')
 const image = (url: string | null, alt = '') => (url ? { url, key: '', alt, width: null, height: null } : null)
 
@@ -15,6 +27,14 @@ export default {
     bajada_movil: site.hero.leadMobile ?? '',
     nota: site.hero.handNote,
     cinta: lines(site.marquee),
+  },
+  plano: {
+    mostrar: site.plan.show,
+    titulo: site.plan.title,
+    texto: site.plan.text,
+    nota: site.plan.note,
+    boton: site.plan.cta,
+    mensaje: site.plan.message,
   },
   proceso: {
     titulo: site.process.title,
@@ -50,7 +70,7 @@ export default {
   })),
   trabajos: site.works.items.map((w) => ({
     titulo: w.title,
-    categoria: w.category,
+    categoria: categoryKey(w.category),
     comuna: w.location,
     antes: image(w.before),
     despues: image(w.after),

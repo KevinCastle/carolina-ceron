@@ -1,0 +1,72 @@
+---
+import Icon from './Icon.astro';
+import { whatsappUrl } from '../lib/content';
+import type { SiteContent } from '../lib/types';
+
+interface Props {
+  content: SiteContent;
+}
+const { content } = Astro.props;
+---
+<!-- Solo en celular: aparece al pasar la portada y se esconde en Contacto, que ya tiene su botón. -->
+<a href={whatsappUrl(content.contact)} class="float-wa" aria-label={content.contactSection.floatingLabel} data-float-wa>
+  <Icon name="whatsapp-phone" size={30} />
+</a>
+
+<style>
+  .float-wa { display: none; }
+
+  @media (max-width: 860px) {
+    .float-wa {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      z-index: 50;
+      width: 60px;
+      height: 60px;
+      border-radius: var(--radius-pill);
+      background: var(--lime-300);
+      color: var(--moss-900);
+      border: 2px solid var(--moss-900);
+      box-shadow: 4px 4px 0 var(--moss-900);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(24px) scale(0.9);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .float-wa.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+  }
+
+  @media (max-width: 860px) and (prefers-reduced-motion: reduce) {
+    .float-wa { transition: none; transform: none; }
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLAnchorElement>('[data-float-wa]');
+  const hero = document.getElementById('inicio');
+  const contact = document.getElementById('contacto');
+  if (button && hero && contact && 'IntersectionObserver' in window) {
+    let heroVisible = true;
+    let contactVisible = false;
+    const update = () => {
+      const show = !heroVisible && !contactVisible;
+      button.classList.toggle('is-visible', show);
+      // Oculto, no se puede alcanzar con el teclado ni lo lee un lector de pantalla.
+      button.tabIndex = show ? 0 : -1;
+      button.setAttribute('aria-hidden', String(!show));
+    };
+    new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      update();
+    }).observe(hero);
+    new IntersectionObserver(([entry]) => {
+      contactVisible = entry.isIntersecting;
+      update();
+    }).observe(contact);
+    update();
+  }
+</script>

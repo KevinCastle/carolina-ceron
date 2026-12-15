@@ -28,6 +28,19 @@ Ver `cms/README.md` para levantarlo y desplegarlo.
 - Palabras resaltadas en títulos: `{texto}`, también en el panel.
 - `meta.theme`: `sol` (principal) | `musgo` | `brote` | `flor` | `tierra` | `arcilla` (paletas del design system), en `es.json`.
 
+### Imagen para compartir
+
+`public/og.png` (1200×630) es la vista previa al compartir el enlace por WhatsApp o redes. Se arma
+desde `scripts/og/og.html`: ábrela en el navegador a 1200×630 y captúrala, o con Chromium:
+`chrome --headless --window-size=1200,630 --screenshot=public/og.png scripts/og/og.html`.
+
+### Datos pendientes
+
+Lo que falta se escribe entre corchetes, `[Comuna]` o `Desde $[PRECIO]`. El sitio publicado no lo
+muestra: un precio pendiente dice "Cotiza por WhatsApp", la comuna o el dato desaparece, y en
+Trabajos solo salen los que tienen foto de antes y de después. Para verlos en local:
+`MOSTRAR_PENDIENTES=1 npm run dev`.
+
 ### Publicar
 
 El sitio es estático: cuando Caro publica, Atril llama al deploy hook del sitio

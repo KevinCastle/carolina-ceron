@@ -45,8 +45,8 @@ const tapeTilts = [3, -4, -2, 4, 2, -3];
             <span class="tag tag--after" aria-hidden="true">{content.afterLabel}</span>
           </div>
         </div>
-        <span class="meta">{work.category} · {work.location}</span>
-        <h3 class="title hand">{work.title}</h3>
+        <span class="meta">{[work.category, work.location].filter(Boolean).join(' · ')}</span>
+        {work.title && <h3 class="title hand">{work.title}</h3>}
       </article>
     ))}
   </div>

@@ -8,7 +8,6 @@ interface Props {
 }
 const { content } = Astro.props;
 const { contactSection: section, contact } = content;
-const hasEmail = !contact.email.startsWith('[');
 ---
 <section id="contacto" class="contact" aria-labelledby="contacto-title">
   <div class="container inner">
@@ -27,14 +26,18 @@ const hasEmail = !contact.email.startsWith('[');
           <Icon name="instagram" size={18} strokeWidth={1.8} />
           @{contact.instagramUser}
         </a>
-        <a href={hasEmail ? `mailto:${contact.email}` : '#contacto'} class="pill-link">
-          <Icon name="mail" size={18} strokeWidth={1.8} />
-          {contact.email}
-        </a>
-        <span class="pill-link pill-area">
-          <Icon name="pin" size={18} strokeWidth={1.8} />
-          {contact.areas}
-        </span>
+        {contact.email && (
+          <a href={`mailto:${contact.email}`} class="pill-link">
+            <Icon name="mail" size={18} strokeWidth={1.8} />
+            {contact.email}
+          </a>
+        )}
+        {contact.areas && (
+          <span class="pill-link pill-area">
+            <Icon name="pin" size={18} strokeWidth={1.8} />
+            {contact.areas}
+          </span>
+        )}
       </div>
     </div>
 

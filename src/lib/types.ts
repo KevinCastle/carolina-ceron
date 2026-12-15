@@ -74,7 +74,19 @@ export interface SiteContent {
     titleNote: string;
     lead: string;
     swipeHint: string;
+    /** Se muestra en vez de un precio pendiente, como "Desde $[PRECIO]". */
+    pricePending: string;
     items: Service[];
+  };
+  /** Franja del plano y presupuesto de jardín, bajo los servicios. */
+  plan: {
+    show: boolean;
+    eyebrow: string;
+    title: string;
+    text: string;
+    note: string;
+    cta: string;
+    message: string;
   };
   process: {
     eyebrow: string;
@@ -105,6 +117,8 @@ export interface SiteContent {
     lead: string;
     cta: string;
     chat: { name: string; subtitle: string; photoLabel: string; reply: string };
+    /** Texto accesible del botón flotante de WhatsApp en celular. */
+    floatingLabel: string;
     handNote: string;
   };
   footer: { copyright: string; handNote: string };

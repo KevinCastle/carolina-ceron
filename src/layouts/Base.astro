@@ -8,7 +8,34 @@ interface Props {
   lang?: string;
 }
 const { content, lang = 'es' } = Astro.props;
-const { meta } = content;
+const { meta, contact, services } = content;
+const pageUrl = meta.url + '/';
+const ogImage = meta.url + '/og.png';
+
+// Ficha para buscadores: quién es, qué ofrece, dónde y cómo contactarla.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: content.brand.name,
+  description: meta.description,
+  url: pageUrl,
+  image: ogImage,
+  telephone: '+' + contact.whatsapp.replace(/\D/g, ''),
+  ...(contact.email ? { email: contact.email } : {}),
+  address: { '@type': 'PostalAddress', addressLocality: 'Santiago', addressCountry: 'CL' },
+  areaServed: contact.areas
+    ? contact.areas.split(/,|·| y /).map((name) => name.trim()).filter(Boolean).map((name) => ({ '@type': 'City', name }))
+    : { '@type': 'City', name: 'Santiago' },
+  sameAs: [contact.instagramUrl],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Servicios',
+    itemListElement: services.items.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: s.title, description: s.text },
+    })),
+  },
+};
 ---
 <!doctype html>
 <html lang={lang} data-theme={meta.theme}>
@@ -19,12 +46,19 @@ const { meta } = content;
     <meta name="description" content={meta.description} />
     <meta property="og:title" content={meta.title} />
     <meta property="og:description" content={meta.description} />
-    <link rel="canonical" href={meta.url + '/'} />
-    <meta property="og:url" content={meta.url + '/'} />
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:site_name" content={content.brand.name} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${content.brand.name}, ingeniera agrónoma: visitas a domicilio en Santiago`} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CL" />
     <meta name="theme-color" content="#17321f" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

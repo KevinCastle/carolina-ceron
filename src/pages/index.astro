@@ -8,6 +8,7 @@ import Works from '../components/Works.astro';
 import About from '../components/About.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
 import { getContent } from '../lib/content';
 
 const content = await getContent('es');
@@ -16,11 +17,12 @@ const content = await getContent('es');
   <Hero content={content} />
   <main>
     <Marquee items={content.marquee} />
-    <Services content={content.services} />
+    <Services content={content.services} plan={content.plan} contact={content.contact} />
     <Process content={content.process} />
-    <Works content={content.works} instagramUrl={content.contact.instagramUrl} />
+    {content.works.items.length > 0 && <Works content={content.works} instagramUrl={content.contact.instagramUrl} />}
     <About content={content.about} />
     <Contact content={content} />
   </main>
   <Footer content={content} />
+  <FloatingWhatsApp content={content} />
 </Base>

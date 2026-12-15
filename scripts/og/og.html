@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es" data-theme="sol">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Caveat:wght@700&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500&display=block">
+<style>
+  html, body { margin: 0; }
+  .card { width: 1200px; height: 630px; box-sizing: border-box; background: var(--moss-900); color: var(--paper); position: relative; overflow: hidden; padding: 72px 80px; display: flex; flex-direction: column; justify-content: space-between; font-family: var(--font-sans); }
+  .fern { position: absolute; right: -40px; bottom: -70px; width: 470px; height: 700px; transform: rotate(14deg); stroke: var(--leaf-600); }
+  .plant { position: absolute; right: 120px; top: 118px; width: 300px; }
+  .badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 12px; border: 1.5px solid var(--moss-line); border-radius: 999px; padding: 10px 20px; font-family: var(--font-mono); font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-dark-muted); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lime-300); }
+  .name { font-family: var(--font-display); font-weight: 800; font-stretch: 78%; font-size: 150px; line-height: 0.86; letter-spacing: -0.04em; color: var(--lime-300); margin: 0; }
+  .lead { font-size: 30px; line-height: 1.35; color: var(--paper); margin: 22px 0 0; max-width: 640px; }
+  .lead em { font-style: normal; color: var(--lime-300); }
+  .foot { display: flex; align-items: center; gap: 22px; font-family: var(--font-mono); font-size: 20px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--on-dark-muted); }
+  .hand { font-family: var(--font-hand); font-weight: 700; font-size: 40px; color: var(--lime-300); text-transform: none; letter-spacing: 0; transform: rotate(-4deg); }
+</style>
+</head>
+<body>
+<div class="card">
+  <svg class="fern" viewBox="0 0 200 300" fill="none" stroke-width="1.4" stroke-linejoin="round">
+    <path d="M100 298 C 100 220, 96 140, 120 18"/><path d="M99 262 Q 70 244 38 230 Q 66 266 99 262 Z"/><path d="M100 258 Q 130 238 162 224 Q 136 262 100 258 Z"/><path d="M98 226 Q 72 210 46 192 Q 68 228 98 226 Z"/><path d="M99 222 Q 126 204 154 188 Q 132 226 99 222 Z"/><path d="M98 190 Q 76 176 54 156 Q 72 192 98 190 Z"/><path d="M100 186 Q 122 170 146 150 Q 128 190 100 186 Z"/><path d="M101 154 Q 82 140 64 120 Q 78 156 101 154 Z"/><path d="M103 150 Q 122 134 140 114 Q 126 154 103 150 Z"/><path d="M104 120 Q 88 106 76 88 Q 86 122 104 120 Z"/><path d="M107 115 Q 122 100 134 82 Q 126 118 107 115 Z"/><path d="M109 86 Q 96 74 88 56 Q 94 88 109 86 Z"/><path d="M112 81 Q 124 68 130 50 Q 126 84 112 81 Z"/>
+  </svg>
+  <svg class="plant" viewBox="0 0 300 420" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(14 0) scale(1.6 1.53)" style="stroke: var(--moss-900)">
+      <path d="M85 200 V40" style="stroke: var(--lime-300)"/>
+      <path d="M85 150 C 85 124 64 110 36 110 C 36 136 58 150 85 150 Z" style="fill: var(--lime-300)"/>
+      <path d="M85 136 C 85 110 108 94 136 94 C 136 120 112 136 85 136 Z" style="fill: var(--lime-300)"/>
+      <path d="M85 100 C 85 76 66 62 42 62 C 42 86 62 100 85 100 Z" style="fill: var(--lime-300)"/>
+      <path d="M85 88 C 85 64 104 50 128 50 C 128 74 108 88 85 88 Z" style="fill: var(--lime-300)"/>
+      <path d="M85 52 C 85 34 76 22 62 18 C 62 36 70 48 85 52 Z" style="fill: var(--lime-300)"/>
+      <path d="M85 48 C 85 30 94 18 108 14 C 108 32 100 44 85 48 Z" style="fill: var(--lime-300)"/>
+    </g>
+    <path d="M90 328 H210 L196 412 H104 Z" style="fill: var(--sand); stroke: var(--moss-900)"/>
+    <rect x="78" y="300" width="144" height="28" rx="5" style="fill: var(--sand); stroke: var(--moss-900)"/>
+  </svg>
+  <span class="badge"><span class="dot"></span>Ingeniera agrónoma UC</span>
+  <div>
+    <h1 class="name">Carolina<br>Cerón</h1>
+    <p class="lead">Visitas a domicilio en Santiago: <em>diagnóstico, plagas, jardines y huertos.</em></p>
+  </div>
+  <div class="foot"><span>carolinaceron.cl</span><span class="hand">tus plantas, en buenas manos</span></div>
+</div>
+</body>
+</html>

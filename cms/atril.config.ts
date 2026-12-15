@@ -5,6 +5,17 @@ import { defineConfig, f } from 'atril-cms'
  * "Antes / Después"…) siguen en ../src/i18n/es.json y no pasan por el panel.
  */
 
+/** Los servicios, para elegir el tipo de cada trabajo. */
+const SERVICIOS = {
+  diagnostico: 'Diagnóstico y rescate de plantas',
+  plagas: 'Control de plagas',
+  trasplantes: 'Trasplantes',
+  mantencion: 'Mantención de jardines',
+  huertos: 'Huertos y hortalizas',
+  nutricion: 'Nutrición y fertilización',
+  asesoria: 'Asesoría y plan de cuidado',
+}
+
 const RESALTADO =
   'Cada línea del título va en un renglón. Encierra entre llaves {así} las palabras que van destacadas en verde.'
 
@@ -70,6 +81,24 @@ export default defineConfig({
       },
     },
 
+    plano: {
+      type: 'single',
+      label: 'Plano y presupuesto',
+      description: 'La franja bajo los servicios que ofrece el plano y presupuesto de un jardín.',
+      fields: {
+        mostrar: f.boolean({ label: 'Mostrar en el sitio' }),
+        titulo: f.text({ label: 'Título', required: true, max: 50 }),
+        texto: f.textarea({ label: 'Texto', required: true, max: 260, rows: 4 }),
+        nota: f.text({ label: 'Nota escrita a mano (opcional)', max: 40 }),
+        boton: f.text({ label: 'Texto del botón', required: true, max: 30 }),
+        mensaje: f.text({
+          label: 'Mensaje inicial de WhatsApp',
+          help: 'Lo que aparece escrito cuando alguien aprieta el botón.',
+          max: 120,
+        }),
+      },
+    },
+
     proceso: {
       type: 'single',
       label: 'Cómo trabajo',
@@ -93,10 +122,10 @@ export default defineConfig({
       label: 'Trabajos',
       singular: 'trabajo',
       titleField: 'titulo',
-      description: 'Fotos de antes y después de tus trabajos.',
+      description: 'Fotos de antes y después de tus trabajos. En el sitio solo aparecen los que tienen las dos fotos.',
       fields: {
         titulo: f.text({ label: 'Título', required: true, max: 50, placeholder: 'Jardín seco → verde otra vez' }),
-        categoria: f.text({ label: 'Tipo de trabajo', required: true, max: 20, placeholder: 'Mantención' }),
+        categoria: f.select({ label: 'Servicio', required: true, options: SERVICIOS }),
         comuna: f.text({ label: 'Comuna', max: 30 }),
         antes: f.image({ label: 'Foto de antes' }),
         despues: f.image({ label: 'Foto de después' }),

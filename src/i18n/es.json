@@ -46,7 +46,7 @@
     ]
   },
   "hero": {
-    "badge": "Visitas a domicilio · Santiago",
+    "badge": "Ingeniera agrónoma UC · Visitas a domicilio",
     "titleLines": [
       "Tus plantas,",
       "en {buenas}",
@@ -58,7 +58,7 @@
     "handNote": "mándame una foto de tu planta",
     "stamp": "INGENIERA AGRÓNOMA ✺ PLANTAS SANAS ✺ ",
     "card": {
-      "title": "Ficha N° 001",
+      "title": "Ficha de campo",
       "rows": [
         {
           "label": "Nombre",
@@ -149,7 +149,17 @@
         "price": "Desde $[PRECIO]",
         "note": "¡ideal si estás lejos!"
       }
-    ]
+    ],
+    "pricePending": "Cotiza por WhatsApp"
+  },
+  "plan": {
+    "show": true,
+    "eyebrow": "Plano y presupuesto",
+    "title": "¿Jardín nuevo o por renovar?",
+    "text": "Te entrego un plano de tu jardín con cada planta en su lugar y un presupuesto detallado, para que sepas qué se planta, dónde y cuánto cuesta antes de empezar.",
+    "note": "sin sorpresas",
+    "cta": "Pídeme un plano",
+    "message": "Hola Caro, quiero un plano y presupuesto para mi jardín."
   },
   "process": {
     "eyebrow": "N° 02 — Cómo trabajo",
@@ -178,28 +188,28 @@
     "afterLabel": "Después",
     "items": [
       {
-        "category": "Mantención",
+        "category": "Jardines",
         "location": "[Comuna]",
         "title": "[Jardín seco → verde otra vez]",
         "before": null,
         "after": null
       },
       {
-        "category": "Trasplante",
+        "category": "Trasplantes",
         "location": "[Comuna]",
         "title": "[Un ficus con espacio nuevo]",
         "before": null,
         "after": null
       },
       {
-        "category": "Huerto",
+        "category": "Hortalizas",
         "location": "[Comuna]",
         "title": "[Del balcón vacío al huerto]",
         "before": null,
         "after": null
       },
       {
-        "category": "Diagnóstico",
+        "category": "Control de plagas",
         "location": "[Comuna]",
         "title": "[Rosales sin pulgón]",
         "before": null,
@@ -213,7 +223,7 @@
         "after": null
       },
       {
-        "category": "Interior",
+        "category": "Rescate de plantas",
         "location": "[Comuna]",
         "title": "[Rescate de una monstera]",
         "before": null,
@@ -268,7 +278,8 @@
       "photoLabel": "Foto planta",
       "reply": "¡Hola! Ya la vi. Cuéntame dónde está ubicada y cada cuánto la riegas."
     },
-    "handNote": "así de simple ✿"
+    "handNote": "así de simple ✿",
+    "floatingLabel": "Escríbeme por WhatsApp"
   },
   "footer": {
     "copyright": "© {year} · Carolina Cerón · Ingeniera agrónoma · Santiago, Chile",
