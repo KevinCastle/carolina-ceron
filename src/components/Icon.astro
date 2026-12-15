@@ -1,7 +1,7 @@
 ---
 type IconName =
   | 'sprout' | 'whatsapp' | 'whatsapp-phone' | 'instagram' | 'mail' | 'pin' | 'menu' | 'close'
-  | 'diagnostico' | 'nutricion' | 'trasplantes' | 'mantencion' | 'huertos' | 'asesoria';
+  | 'diagnostico' | 'plagas' | 'nutricion' | 'trasplantes' | 'mantencion' | 'huertos' | 'asesoria';
 
 interface Props {
   name: IconName;
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { name, size = 24, strokeWidth = 2, class: className } = Astro.props;
-const viewBox = ['diagnostico'].includes(name) ? '0 0 120 120' : ['nutricion', 'trasplantes', 'mantencion', 'huertos', 'asesoria'].includes(name) ? '0 0 100 100' : '0 0 24 24';
+const viewBox = ['diagnostico'].includes(name) ? '0 0 120 120' : ['plagas', 'nutricion', 'trasplantes', 'mantencion', 'huertos', 'asesoria'].includes(name) ? '0 0 100 100' : '0 0 24 24';
 ---
 <svg
   width={size}
@@ -37,6 +37,14 @@ const viewBox = ['diagnostico'].includes(name) ? '0 0 120 120' : ['nutricion', '
     <path d="M14 104 C 14 54, 44 22, 98 18 C 96 70, 66 102, 14 104 Z" />
     <path d="M14 104 L 78 40" /><path d="M34 84 L 30 62" /><path d="M34 84 L 56 86" /><path d="M50 68 L 48 48" /><path d="M50 68 L 70 70" />
     <circle cx="84" cy="80" r="17" class="icon-mask" /><circle cx="84" cy="80" r="11" /><path d="M96 92 L 112 108" stroke-width="4" />
+  </>)}
+  {name === 'plagas' && (<>
+    <path d="M12 90 C 12 48, 40 18, 88 14 C 86 60, 58 90, 12 90 Z" />
+    <path d="M12 90 L 60 42" /><path d="M28 74 L 26 56" /><path d="M28 74 L 46 76" />
+    <ellipse cx="70" cy="70" rx="14" ry="17" class="icon-mask" /><ellipse cx="70" cy="70" rx="14" ry="17" />
+    <path d="M70 53 V 87" /><circle cx="70" cy="50" r="6" class="icon-mask" /><circle cx="70" cy="50" r="6" />
+    <path d="M66 45 L 61 37 M74 45 L 79 37" />
+    <path d="M56 64 L 47 60 M56 74 L 46 76 M84 64 L 93 60 M84 74 L 94 76" />
   </>)}
   {name === 'nutricion' && (<>
     <path d="M50 10 C 50 10 80 44 80 64 A 30 30 0 0 1 20 64 C 20 44 50 10 50 10 Z" />

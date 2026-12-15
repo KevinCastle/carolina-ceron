@@ -12,6 +12,7 @@ export default {
     etiqueta: site.hero.badge,
     titulo: lines(site.hero.titleLines),
     bajada: site.hero.lead,
+    bajada_movil: site.hero.leadMobile ?? '',
     nota: site.hero.handNote,
     cinta: lines(site.marquee),
   },
@@ -42,6 +43,7 @@ export default {
   servicios: site.services.items.map((s) => ({
     titulo: s.title,
     texto: s.text,
+    texto_movil: s.textMobile ?? '',
     precio: s.price,
     nota: s.note ?? '',
     icono: s.icon,

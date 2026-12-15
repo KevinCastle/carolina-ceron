@@ -1,20 +1,21 @@
 {
   "meta": {
-    "title": "Caro Cerón · Ingeniera agrónoma en Santiago",
-    "description": "Visitas a domicilio en Santiago: diagnóstico de plantas, nutrición, trasplantes, mantención de jardines y huertos urbanos.",
-    "theme": "sol"
+    "title": "Carolina Cerón · Ingeniera agrónoma en Santiago",
+    "description": "Visitas a domicilio en Santiago: diagnóstico y rescate de plantas, control de plagas, trasplantes, mantención de jardines, huertos y nutrición.",
+    "theme": "sol",
+    "url": "https://carolinaceron.cl"
   },
   "brand": {
-    "name": "Caro Cerón",
+    "name": "Carolina Cerón",
     "tagline": "ingeniera agrónoma"
   },
   "contact": {
     "whatsapp": "56999739028",
-    "whatsappMessage": "Hola Caro, vi tu página y quiero consultar por mis plantas",
+    "whatsappMessage": "Hola Caro, vi tu página y quiero consultar por mis plantas. Te mando una foto.",
     "whatsappLabel": "WhatsApp",
-    "email": "[correo@dominio.cl]",
-    "instagramUser": "[usuario]",
-    "instagramUrl": "https://instagram.com/",
+    "email": "carolina.cern@uc.cl",
+    "instagramUser": "carolina.cern",
+    "instagramUrl": "https://instagram.com/carolina.cern",
     "areas": "[Comunas donde atiendes]"
   },
   "nav": {
@@ -22,17 +23,36 @@
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
     "links": [
-      { "label": "Servicios", "href": "#servicios" },
-      { "label": "Cómo trabajo", "href": "#proceso" },
-      { "label": "Trabajos", "href": "#trabajos" },
-      { "label": "Sobre mí", "href": "#sobre-mi" },
-      { "label": "Contacto", "href": "#contacto" }
+      {
+        "label": "Servicios",
+        "href": "#servicios"
+      },
+      {
+        "label": "Cómo trabajo",
+        "href": "#proceso"
+      },
+      {
+        "label": "Trabajos",
+        "href": "#trabajos"
+      },
+      {
+        "label": "Sobre mí",
+        "href": "#sobre-mi"
+      },
+      {
+        "label": "Contacto",
+        "href": "#contacto"
+      }
     ]
   },
   "hero": {
     "badge": "Visitas a domicilio · Santiago",
-    "titleLines": ["Tus plantas,", "en {buenas}", "{manos.}"],
-    "lead": "Soy Caro, ingeniera agrónoma. Voy a tu casa, descubro qué le pasa a tu jardín, huerto o plantas de interior, y te dejo un plan simple para que vuelvan a crecer felices.",
+    "titleLines": [
+      "Tus plantas,",
+      "en {buenas}",
+      "{manos.}"
+    ],
+    "lead": "Voy a tu casa, descubro qué le pasa a tu jardín, huerto o plantas de interior y te dejo un plan simple para que vuelvan a crecer sanas.",
     "primaryCta": "Escríbeme por WhatsApp",
     "secondaryCta": "Ver servicios",
     "handNote": "mándame una foto de tu planta",
@@ -40,13 +60,31 @@
     "card": {
       "title": "Ficha N° 001",
       "rows": [
-        { "label": "Nombre", "value": "Caro Cerón" },
-        { "label": "Especie", "value": "Ing. agrónoma" },
-        { "label": "Hábitat", "value": "Santiago, Chile" }
+        {
+          "label": "Nombre",
+          "value": "Carolina Cerón"
+        },
+        {
+          "label": "Especie",
+          "value": "Ing. agrónoma"
+        },
+        {
+          "label": "Hábitat",
+          "value": "Santiago, Chile"
+        }
       ]
-    }
+    },
+    "leadMobile": "Voy a tu casa, descubro qué le pasa a tu jardín o tus plantas y te dejo un plan simple para que vuelvan a crecer sanas."
   },
-  "marquee": ["Diagnóstico", "Nutrición", "Trasplantes", "Huertos urbanos", "Mantención", "Plantas de interior"],
+  "marquee": [
+    "Diagnóstico y rescate de plantas",
+    "Control de plagas",
+    "Trasplantes",
+    "Mantención de jardines",
+    "Huertos y hortalizas",
+    "Nutrición y fertilización",
+    "Asesoría y plan de cuidado"
+  ],
   "services": {
     "eyebrow": "N° 01 — Servicios",
     "title": "Lo que hago por tus plantas",
@@ -57,45 +95,59 @@
       {
         "icon": "diagnostico",
         "variant": "dark",
-        "title": "Diagnóstico de plantas",
-        "text": "Reviso hojas, raíces, suelo, riego y luz para encontrar la causa real de plagas, manchas o plantas que no prosperan.",
-        "price": "Cotiza sin costo"
+        "title": "Diagnóstico y rescate de plantas",
+        "text": "Reviso hojas, raíces, suelo, riego y luz para encontrar qué le pasa a tu planta y cómo recuperarla.",
+        "textMobile": "Encuentro qué le pasa a tu planta y cómo recuperarla.",
+        "price": "Precio según visita"
+      },
+      {
+        "icon": "plagas",
+        "variant": "lime",
+        "title": "Control de plagas",
+        "text": "Identifico la plaga o enfermedad y la controlo con el método menos agresivo posible para tus plantas y tu casa.",
+        "textMobile": "Identifico la plaga y la controlo con el método menos agresivo.",
+        "price": "Precio según visita"
+      },
+      {
+        "icon": "trasplantes",
+        "variant": "outline",
+        "title": "Trasplantes",
+        "text": "Cambio de maceta o a suelo con el sustrato justo, cuidando las raíces para que no se estrese.",
+        "textMobile": "Cambio de maceta o a suelo con el sustrato justo, cuidando las raíces.",
+        "price": "Desde $[PRECIO]"
+      },
+      {
+        "icon": "mantencion",
+        "variant": "sand",
+        "title": "Mantención de jardines",
+        "text": "Poda, limpieza, control de malezas y revisiones periódicas para un jardín sano todo el año.",
+        "textMobile": "Poda, limpieza, control de malezas y revisiones periódicas.",
+        "price": "Desde $[PRECIO]"
+      },
+      {
+        "icon": "huertos",
+        "variant": "leaf",
+        "title": "Huertos y hortalizas",
+        "text": "Diseño y puesta en marcha de huertos en patio o balcón: qué hortalizas plantar, cuándo y cómo regarlas.",
+        "textMobile": "Huertos en patio o balcón: qué plantar, cuándo y cómo regar.",
+        "price": "Desde $[PRECIO]"
       },
       {
         "icon": "nutricion",
         "variant": "lime",
         "title": "Nutrición y fertilización",
         "text": "Plan de abonado según la especie y tu suelo, con productos y dosis claras para que lo sigas sin enredos.",
-        "price": "Cotiza sin costo"
-      },
-      {
-        "icon": "trasplantes",
-        "variant": "sand",
-        "title": "Trasplantes",
-        "text": "Cambio de maceta o a suelo con el sustrato justo, cuidando las raíces para que no se estrese.",
-        "price": "Cotiza sin costo"
-      },
-      {
-        "icon": "mantencion",
-        "variant": "outline",
-        "title": "Mantención",
-        "text": "Poda, limpieza, control de malezas y revisiones periódicas para un jardín sano todo el año.",
-        "price": "Cotiza sin costo"
-      },
-      {
-        "icon": "huertos",
-        "variant": "leaf",
-        "title": "Huertos urbanos",
-        "text": "Diseño y puesta en marcha de huertos en patio o balcón: qué plantar, cuándo y cómo regar.",
-        "price": "Cotiza sin costo"
+        "textMobile": "Plan de abonado según la especie y tu suelo, con productos y dosis claras.",
+        "price": "Desde $[PRECIO]"
       },
       {
         "icon": "asesoria",
         "variant": "wide",
         "title": "Asesoría y plan de cuidado",
         "text": "Una pauta escrita con riego, abono y calendario de tareas. Presencial o por videollamada.",
-        "note": "¡ideal si estás lejos!",
-        "price": "Cotiza sin costo"
+        "textMobile": "Pauta escrita con riego, abono y calendario. Presencial o por videollamada.",
+        "price": "Desde $[PRECIO]",
+        "note": "¡ideal si estás lejos!"
       }
     ]
   },
@@ -125,45 +177,101 @@
     "beforeLabel": "Antes",
     "afterLabel": "Después",
     "items": [
-      { "category": "Mantención", "location": "[Comuna]", "title": "[Jardín seco → verde otra vez]", "before": null, "after": null },
-      { "category": "Trasplante", "location": "[Comuna]", "title": "[Un ficus con espacio nuevo]", "before": null, "after": null },
-      { "category": "Huerto", "location": "[Comuna]", "title": "[Del balcón vacío al huerto]", "before": null, "after": null },
-      { "category": "Diagnóstico", "location": "[Comuna]", "title": "[Rosales sin pulgón]", "before": null, "after": null },
-      { "category": "Nutrición", "location": "[Comuna]", "title": "[Un limonero con fuerzas]", "before": null, "after": null },
-      { "category": "Interior", "location": "[Comuna]", "title": "[Rescate de una monstera]", "before": null, "after": null }
+      {
+        "category": "Mantención",
+        "location": "[Comuna]",
+        "title": "[Jardín seco → verde otra vez]",
+        "before": null,
+        "after": null
+      },
+      {
+        "category": "Trasplante",
+        "location": "[Comuna]",
+        "title": "[Un ficus con espacio nuevo]",
+        "before": null,
+        "after": null
+      },
+      {
+        "category": "Huerto",
+        "location": "[Comuna]",
+        "title": "[Del balcón vacío al huerto]",
+        "before": null,
+        "after": null
+      },
+      {
+        "category": "Diagnóstico",
+        "location": "[Comuna]",
+        "title": "[Rosales sin pulgón]",
+        "before": null,
+        "after": null
+      },
+      {
+        "category": "Nutrición",
+        "location": "[Comuna]",
+        "title": "[Un limonero con fuerzas]",
+        "before": null,
+        "after": null
+      },
+      {
+        "category": "Interior",
+        "location": "[Comuna]",
+        "title": "[Rescate de una monstera]",
+        "before": null,
+        "after": null
+      }
     ]
   },
   "about": {
     "eyebrow": "N° 04 — Sobre mí",
-    "titleLines": ["Soy Caro, y las plantas", "son {mi idioma.}"],
+    "titleLines": [
+      "Soy Caro, y las plantas",
+      "son {mi idioma.}"
+    ],
     "paragraphs": [
       "Soy ingeniera agrónoma. Antes de recomendar cualquier producto miro el suelo, el riego y la luz, porque casi siempre el problema empieza ahí y no en la planta.",
       "[Un párrafo personal: por qué te gustan las plantas, qué jardines disfrutas más, alguna planta favorita.]"
     ],
-    "photo": { "src": null, "alt": "Retrato de Caro", "placeholder": "Retrato · Caro" },
+    "photo": {
+      "src": null,
+      "alt": "Retrato de Caro",
+      "placeholder": "Retrato · Caro"
+    },
     "greeting": "¡hola!",
     "facts": [
-      { "label": "Formación", "value": "Pontificia Universidad Católica de Chile" },
-      { "label": "Trabajos realizados", "value": "[N°]" },
-      { "label": "Planta favorita", "value": "Solanum lycopersicum", "italic": true }
+      {
+        "label": "Formación",
+        "value": "Pontificia Universidad Católica de Chile"
+      },
+      {
+        "label": "Trabajos realizados",
+        "value": "[N°]"
+      },
+      {
+        "label": "Planta favorita",
+        "value": "Solanum lycopersicum",
+        "italic": true
+      }
     ],
     "signature": "— Caro"
   },
   "contactSection": {
     "eyebrow": "N° 05 — Contacto",
-    "titleLines": ["¿Tu planta", "se ve triste?"],
+    "titleLines": [
+      "¿Tu planta",
+      "se ve triste?"
+    ],
     "lead": "Escríbeme por WhatsApp con una foto y te cuento qué le pasa y cómo la podemos ayudar.",
     "cta": "Escríbeme por WhatsApp",
     "chat": {
-      "name": "Caro · Agronomía",
+      "name": "Carolina Cerón",
       "subtitle": "WhatsApp",
       "photoLabel": "Foto planta",
-      "reply": "¡Hola! Ya la vi. Cuéntame cuánto la riegas y dónde está ubicada."
+      "reply": "¡Hola! Ya la vi. Cuéntame dónde está ubicada y cada cuánto la riegas."
     },
     "handNote": "así de simple ✿"
   },
   "footer": {
-    "copyright": "© {year} · Ingeniera agrónoma · Santiago, Chile",
+    "copyright": "© {year} · Carolina Cerón · Ingeniera agrónoma · Santiago, Chile",
     "handNote": "hecho con cariño y mucha clorofila"
   }
 }

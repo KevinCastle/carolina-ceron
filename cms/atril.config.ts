@@ -22,6 +22,12 @@ export default defineConfig({
         etiqueta: f.text({ label: 'Etiqueta sobre el título', max: 50, placeholder: 'Visitas a domicilio · Santiago' }),
         titulo: f.textarea({ label: 'Título', help: RESALTADO, required: true, rows: 3, max: 60 }),
         bajada: f.textarea({ label: 'Texto bajo el título', help: 'Dos o tres frases sobre lo que haces.', required: true, max: 260, rows: 4 }),
+        bajada_movil: f.textarea({
+          label: 'Texto bajo el título, versión corta para celular (opcional)',
+          help: 'Si lo dejas vacío, en el celular se muestra el texto completo.',
+          max: 180,
+          rows: 3,
+        }),
         nota: f.text({ label: 'Nota escrita a mano', help: 'La frase con letra manuscrita junto al botón.', max: 40 }),
         cinta: f.textarea({
           label: 'Palabras de la cinta',
@@ -40,13 +46,20 @@ export default defineConfig({
       fields: {
         titulo: f.text({ label: 'Nombre del servicio', required: true, max: 40 }),
         texto: f.textarea({ label: 'Descripción', required: true, max: 180, rows: 3 }),
-        precio: f.text({ label: 'Precio', placeholder: 'Cotiza sin costo', max: 30 }),
+        texto_movil: f.textarea({
+          label: 'Descripción corta para celular (opcional)',
+          help: 'Si la dejas vacía, en el celular se muestra la descripción completa.',
+          max: 110,
+          rows: 2,
+        }),
+        precio: f.text({ label: 'Precio', placeholder: 'Precio según visita', help: 'Por ejemplo "Precio según visita" o "Desde $15.000".', max: 30 }),
         nota: f.text({ label: 'Nota escrita a mano (opcional)', max: 30 }),
         icono: f.select({
           label: 'Ícono',
           required: true,
           options: {
             diagnostico: 'Diagnóstico',
+            plagas: 'Control de plagas',
             nutricion: 'Nutrición',
             trasplantes: 'Trasplantes',
             mantencion: 'Mantención',

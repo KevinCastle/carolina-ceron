@@ -33,7 +33,7 @@ interface Image {
 }
 
 interface AtrilContent {
-  portada: { etiqueta: string; titulo: string; bajada: string; nota: string; cinta: string };
+  portada: { etiqueta: string; titulo: string; bajada: string; bajada_movil?: string; nota: string; cinta: string };
   proceso: { titulo: string; pasos: { titulo: string; texto: string }[] };
   sobre_mi: {
     titulo: string;
@@ -51,7 +51,7 @@ interface AtrilContent {
     bajada: string;
   };
   datos_sitio: { titulo: string; descripcion: string };
-  servicios: { titulo: string; texto: string; precio: string; nota: string; icono: ServiceIcon | null }[];
+  servicios: { titulo: string; texto: string; texto_movil?: string; precio: string; nota: string; icono: ServiceIcon | null }[];
   trabajos: { titulo: string; categoria: string; comuna: string; antes: Image | null; despues: Image | null }[];
 }
 
@@ -79,13 +79,32 @@ const paragraphs = (text: string) =>
 
 /**
  * El estilo de cada tarjeta de servicio depende de su posición, no lo elige Caro: así el diseño
- * se mantiene aunque agregue, quite o reordene servicios. La primera es la oscura grande y la
- * última, si hay más de dos, la ancha.
+ * se mantiene aunque agregue, quite o reordene servicios. Va de la mano con serviceSpan().
+ * La primera fila es la oscura grande y la lima; luego filas de tres (blanca, arena, verde) y,
+ * si sobran, una franja ancha sola o una lima junto a la franja ancha.
  */
-function variantAt(i: number, total: number): ServiceVariant {
+export function variantAt(i: number, total: number): ServiceVariant {
   if (i === 0) return 'dark';
-  if (i === total - 1 && total > 2) return 'wide';
-  return (['lime', 'sand', 'outline', 'leaf'] as const)[(i - 1) % 4];
+  if (i === 1) return 'lime';
+  const rest = total - 2;
+  const j = i - 2;
+  if (rest % 3 === 1 && j === rest - 1) return 'wide';
+  if (rest % 3 === 2 && j === rest - 1) return 'wide';
+  if (rest % 3 === 2 && j === rest - 2) return 'lime';
+  return (['outline', 'sand', 'leaf'] as const)[j % 3];
+}
+
+/** Columnas (de 12) que ocupa cada tarjeta del bento en escritorio. */
+export function serviceSpan(i: number, total: number): number {
+  if (total === 1) return 12;
+  if (i === 0) return 7;
+  if (i === 1) return 5;
+  const rest = total - 2;
+  const j = i - 2;
+  if (rest % 3 === 1 && j === rest - 1) return 12;
+  if (rest % 3 === 2 && j === rest - 2) return 5;
+  if (rest % 3 === 2 && j === rest - 1) return 7;
+  return 4;
 }
 
 function withAtril(base: SiteContent, cms: AtrilContent): SiteContent {
@@ -107,6 +126,7 @@ function withAtril(base: SiteContent, cms: AtrilContent): SiteContent {
       badge: portada.etiqueta,
       titleLines: toLines(portada.titulo),
       lead: portada.bajada,
+      ...(portada.bajada_movil ? { leadMobile: portada.bajada_movil } : {}),
       handNote: portada.nota,
     },
     marquee: toLines(portada.cinta),
@@ -117,6 +137,7 @@ function withAtril(base: SiteContent, cms: AtrilContent): SiteContent {
         variant: variantAt(i, all.length),
         title: s.titulo,
         text: s.texto,
+        ...(s.texto_movil ? { textMobile: s.texto_movil } : {}),
         price: s.precio,
         ...(s.nota ? { note: s.nota } : {}),
       })),

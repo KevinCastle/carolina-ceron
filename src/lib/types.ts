@@ -15,7 +15,7 @@ export interface LabeledValue {
   italic?: boolean;
 }
 
-export type ServiceIcon = 'diagnostico' | 'nutricion' | 'trasplantes' | 'mantencion' | 'huertos' | 'asesoria';
+export type ServiceIcon = 'diagnostico' | 'plagas' | 'nutricion' | 'trasplantes' | 'mantencion' | 'huertos' | 'asesoria';
 export type ServiceVariant = 'dark' | 'lime' | 'sand' | 'outline' | 'leaf' | 'wide';
 
 export interface Service {
@@ -23,6 +23,8 @@ export interface Service {
   variant: ServiceVariant;
   title: string;
   text: string;
+  /** Versión corta para móvil; si falta se usa text. */
+  textMobile?: string;
   price: string;
   note?: string;
 }
@@ -36,7 +38,7 @@ export interface Work {
 }
 
 export interface SiteContent {
-  meta: { title: string; description: string; theme: Theme };
+  meta: { title: string; description: string; theme: Theme; url: string };
   brand: { name: string; tagline: string };
   contact: {
     whatsapp: string;
@@ -57,6 +59,8 @@ export interface SiteContent {
     badge: string;
     titleLines: string[];
     lead: string;
+    /** Versión corta para móvil; si falta se usa lead. */
+    leadMobile?: string;
     primaryCta: string;
     secondaryCta: string;
     handNote: string;

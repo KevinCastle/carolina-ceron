@@ -42,7 +42,9 @@ const lastLine = hero.titleLines.length - 1;
         ))}
       </h1>
 
-      <p class="lead">{hero.lead}</p>
+      <p class="lead">
+        {hero.leadMobile ? (<><span class="only-desktop">{hero.lead}</span><span class="only-mobile">{hero.leadMobile}</span></>) : hero.lead}
+      </p>
 
       <div class="ctas">
         <a href={whatsappUrl(contact)} class="btn btn-lime">
@@ -243,7 +245,11 @@ const lastLine = hero.titleLines.length - 1;
     .ficha-grid dd { font-size: 19px; }
   }
 
+  .only-mobile { display: none; }
+
   @media (max-width: 860px) {
+    .only-desktop { display: none; }
+    .only-mobile { display: inline; }
     .hero :global(.hero-fern) {
       width: 200px; height: 300px;
       left: auto; right: -70px;

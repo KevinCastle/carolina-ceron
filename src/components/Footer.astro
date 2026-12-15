@@ -9,7 +9,7 @@ const copyright = content.footer.copyright.replace('{year}', String(new Date().g
 ---
 <footer class="footer on-dark">
   <div class="container inner">
-    <span class="name">{content.brand.name}</span>
+    <span class="name">{content.brand.name.split(' ').map((word) => <span class="word">{word}</span>)}</span>
     <div class="bottom">
       <span>{copyright}</span>
       <span class="note hand">{content.footer.handNote}</span>
@@ -28,6 +28,9 @@ const copyright = content.footer.copyright.replace('{year}', String(new Date().g
     line-height: 0.85;
     letter-spacing: -0.04em;
     color: var(--lime-300);
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.22em;
   }
   .bottom {
     display: flex;
@@ -42,7 +45,7 @@ const copyright = content.footer.copyright.replace('{year}', String(new Date().g
 
   @media (max-width: 860px) {
     .inner { padding-top: 48px; padding-bottom: 28px; gap: 24px; }
-    .name { font-size: 64px; }
+    .name { font-size: 64px; flex-direction: column; }
     .bottom { flex-direction: column; gap: 4px; font-size: 13px; padding-top: 18px; }
     .note { font-size: 21px; }
   }

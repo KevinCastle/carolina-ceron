@@ -1,12 +1,13 @@
 ---
 import Icon from './Icon.astro';
+import { serviceSpan } from '../lib/content';
 import type { SiteContent } from '../lib/types';
 
 interface Props {
   content: SiteContent['services'];
 }
 const { content } = Astro.props;
-const number = (i: number) => `N° ${String(i + 1).padStart(2, '0')}`;
+const total = content.items.length;
 ---
 <section id="servicios" class="services container" aria-labelledby="servicios-title">
   <div class="head">
@@ -22,12 +23,13 @@ const number = (i: number) => `N° ${String(i + 1).padStart(2, '0')}`;
 
   <div class="grid rail">
     {content.items.map((item, i) => (
-      <article class:list={['card', `card--${item.variant}`]}>
+      <article class:list={['card', `card--${item.variant}`]} style={`--span: ${serviceSpan(i, total)}`}>
         <span class="card-icon"><Icon name={item.icon} size={item.variant === 'dark' ? 230 : item.variant === 'wide' ? 72 : item.variant === 'lime' ? 120 : 84} strokeWidth={item.variant === 'dark' ? 1.6 : 2} /></span>
         <div class="card-body">
-          <span class="card-num">{number(i)}</span>
           <h3 class="card-title">{item.title}</h3>
-          <p class="card-text">{item.text}</p>
+          <p class="card-text">
+            {item.textMobile ? (<><span class="only-desktop">{item.text}</span><span class="only-mobile">{item.textMobile}</span></>) : item.text}
+          </p>
         </div>
         {item.note && <span class="card-note hand">{item.note}</span>}
         <span class="card-price">{item.price}</span>
@@ -62,10 +64,9 @@ const number = (i: number) => `N° ${String(i + 1).padStart(2, '0')}`;
     gap: 12px;
     position: relative;
     overflow: clip;
-    grid-column: span 4;
+    grid-column: span var(--span, 4);
   }
   .card-body { display: flex; flex-direction: column; gap: 12px; flex-grow: 1; position: relative; z-index: 1; }
-  .card-num { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em; color: var(--ink-muted); }
   .card-title { font-family: var(--font-display); font-weight: 800; font-stretch: 85%; font-size: 30px; line-height: 1; letter-spacing: -0.02em; }
   .card-text { font-size: 15px; color: var(--ink-body); flex-grow: 1; }
   .card-icon { display: flex; }
@@ -79,11 +80,15 @@ const number = (i: number) => `N° ${String(i + 1).padStart(2, '0')}`;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-  .card-icon :global(.icon-mask) { fill: var(--moss-900); }
+  /* El relleno que tapa líneas dentro del ícono (lupa, insecto) va del color de la tarjeta. */
+  .card-icon :global(.icon-mask) { fill: var(--card-bg, var(--white)); }
+  .card--dark { --card-bg: var(--moss-900); }
+  .card--lime { --card-bg: var(--lime-300); }
+  .card--sand { --card-bg: var(--sand); }
+  .card--leaf { --card-bg: var(--leaf-600); }
 
-  /* N° 01 — destacado oscuro */
+  /* Primera tarjeta: destacado oscuro */
   .card--dark {
-    grid-column: span 7;
     background: var(--moss-900);
     color: var(--paper);
     padding: 36px;
@@ -96,14 +101,12 @@ const number = (i: number) => `N° ${String(i + 1).padStart(2, '0')}`;
   .card--dark .card-body { grid-column: 1; grid-row: 1; }
   .card--dark .card-price { grid-column: 1; grid-row: 2; color: var(--lime-300); transform: rotate(-3deg); }
   .card--dark .card-icon { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin: 0 -20px -24px 0; color: var(--lime-300); }
-  .card--dark .card-num { color: var(--lime-300); }
   .card--dark .card-title { font-size: 40px; max-width: 280px; }
   .card--dark .card-text { font-size: 16px; color: var(--on-dark-muted); max-width: 330px; }
 
-  /* N° 02 — lima */
-  .card--lime { grid-column: span 5; background: var(--lime-300); color: var(--moss-900); padding: 36px; }
+  /* Lima */
+  .card--lime { background: var(--lime-300); color: var(--moss-900); padding: 36px; }
   .card--lime .card-icon { position: absolute; right: 18px; top: 18px; }
-  .card--lime .card-num { color: var(--moss-900); }
   .card--lime .card-title { font-size: 34px; margin-top: 64px; max-width: 260px; }
   .card--lime .card-text { font-size: 16px; color: var(--ink-on-lime); }
   .card--lime .card-price { transform: rotate(2deg); }
@@ -121,14 +124,12 @@ const number = (i: number) => `N° ${String(i + 1).padStart(2, '0')}`;
   .card--outline { background: var(--white); color: var(--moss-900); border: 1.5px solid var(--moss-900); }
   .card--outline .card-price { border-top-color: var(--border); }
   .card--leaf { background: var(--leaf-600); color: var(--paper); }
-  .card--leaf .card-icon,
-  .card--leaf .card-num { color: var(--lime-300); }
+  .card--leaf .card-icon { color: var(--lime-300); }
   .card--leaf .card-text { color: var(--on-leaf); }
   .card--leaf .card-price { border-top-color: var(--leaf-line); }
 
-  /* N° 06 — franja ancha */
+  /* Franja ancha (última) */
   .card--wide {
-    grid-column: span 12;
     background: var(--white);
     color: var(--moss-900);
     border: 1.5px solid var(--moss-900);
@@ -143,9 +144,10 @@ const number = (i: number) => `N° ${String(i + 1).padStart(2, '0')}`;
   .card--wide .card-note { font-size: 26px; color: var(--leaf-600); transform: rotate(-3deg); }
   .card--wide .card-price { align-self: center; }
 
+  .only-mobile { display: none; }
+
   @media (max-width: 1100px) and (min-width: 861px) {
-    .card--dark, .card--lime { grid-column: span 6; }
-    .card--sand, .card--outline, .card--leaf { grid-column: span 4; }
+    .card:nth-child(-n + 2) { grid-column: span 6; }
   }
 
   @media (max-width: 860px) {
@@ -184,5 +186,7 @@ const number = (i: number) => `N° ${String(i + 1).padStart(2, '0')}`;
     .card--wide .card-price { align-self: flex-start; transform: none; }
     .card--wide .card-body { flex: 1 1 auto; gap: 12px; }
     .card--wide .card-note { font-size: 22px; }
+    .only-desktop { display: none; }
+    .only-mobile { display: inline; }
   }
 </style>

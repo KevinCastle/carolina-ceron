@@ -19,6 +19,8 @@ const { meta } = content;
     <meta name="description" content={meta.description} />
     <meta property="og:title" content={meta.title} />
     <meta property="og:description" content={meta.description} />
+    <link rel="canonical" href={meta.url + '/'} />
+    <meta property="og:url" content={meta.url + '/'} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CL" />
     <meta name="theme-color" content="#17321f" />
