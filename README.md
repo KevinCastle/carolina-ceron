@@ -26,7 +26,7 @@ Ver `cms/README.md` para levantarlo y desplegarlo.
 - El estilo de cada tarjeta de servicio sale de su posición (la primera oscura, la última ancha),
   así el diseño aguanta que Caro agregue o reordene servicios.
 - Palabras resaltadas en títulos: `{texto}`, también en el panel.
-- `meta.theme`: `musgo` | `tierra` | `arcilla` (paletas del design system), en `es.json`.
+- `meta.theme`: `sol` (principal) | `musgo` | `brote` | `flor` | `tierra` | `arcilla` (paletas del design system), en `es.json`.
 
 ### Publicar
 

@@ -1,5 +1,30 @@
 /* Caro · Agronomía — design system tokens (from the Claude Design system) */
-:root, [data-theme="musgo"] {
+/* Sol es el tema principal; el resto comparte la base musgo y cambia el acento (lime-300). */
+:root, [data-theme="sol"] {
+  --moss-900: #17321f;
+  --moss-700: #2a5136;
+  --moss-line: #3f6b4b;
+  --moss-border: #5e8a68;
+  --moss-dash: #6e9b72;
+  --leaf-600: #2e6b3f;
+  --leaf-line: #4f8a5e;
+  --lime-300: #f1d176;
+  --paper: #f1f4e8;
+  --sand: #e9dfc7;
+  --sand-line: #c9bb97;
+  --white: #ffffff;
+  --photo-before: #d9d2bc;
+  --photo-after: #bfd6a8;
+  --ink-muted: #4c5a4e;
+  --ink-body: #3e4b40;
+  --ink-on-lime: #4a3a14;
+  --on-dark-muted: #c9d6c4;
+  --on-dark-nav: #dce6d2;
+  --on-leaf: #d7e3d1;
+  --border: #d5dccb;
+  --dot: #a9b7a3;
+}
+[data-theme="musgo"] {
   --moss-900: #17321f;
   --moss-700: #2a5136;
   --moss-line: #3f6b4b;
@@ -17,6 +42,78 @@
   --ink-muted: #4c5a4e;
   --ink-body: #3e4b40;
   --ink-on-lime: #2c4733;
+  --on-dark-muted: #c9d6c4;
+  --on-dark-nav: #dce6d2;
+  --on-leaf: #d7e3d1;
+  --border: #d5dccb;
+  --dot: #a9b7a3;
+}
+[data-theme="brote"] {
+  --moss-900: #17321f;
+  --moss-700: #2a5136;
+  --moss-line: #3f6b4b;
+  --moss-border: #5e8a68;
+  --moss-dash: #6e9b72;
+  --leaf-600: #2e6b3f;
+  --leaf-line: #4f8a5e;
+  --lime-300: #bfd88a;
+  --paper: #f1f4e8;
+  --sand: #e9dfc7;
+  --sand-line: #c9bb97;
+  --white: #ffffff;
+  --photo-before: #d9d2bc;
+  --photo-after: #bfd6a8;
+  --ink-muted: #4c5a4e;
+  --ink-body: #3e4b40;
+  --ink-on-lime: #2c4733;
+  --on-dark-muted: #c9d6c4;
+  --on-dark-nav: #dce6d2;
+  --on-leaf: #d7e3d1;
+  --border: #d5dccb;
+  --dot: #a9b7a3;
+}
+[data-theme="flor"] {
+  --moss-900: #17321f;
+  --moss-700: #2a5136;
+  --moss-line: #3f6b4b;
+  --moss-border: #5e8a68;
+  --moss-dash: #6e9b72;
+  --leaf-600: #2e6b3f;
+  --leaf-line: #4f8a5e;
+  --lime-300: #f2a98b;
+  --paper: #f1f4e8;
+  --sand: #e9dfc7;
+  --sand-line: #c9bb97;
+  --white: #ffffff;
+  --photo-before: #d9d2bc;
+  --photo-after: #bfd6a8;
+  --ink-muted: #4c5a4e;
+  --ink-body: #3e4b40;
+  --ink-on-lime: #5a2e1e;
+  --on-dark-muted: #c9d6c4;
+  --on-dark-nav: #dce6d2;
+  --on-leaf: #d7e3d1;
+  --border: #d5dccb;
+  --dot: #a9b7a3;
+}
+[data-theme="tierra"] {
+  --moss-900: #17321f;
+  --moss-700: #2a5136;
+  --moss-line: #3f6b4b;
+  --moss-border: #5e8a68;
+  --moss-dash: #6e9b72;
+  --leaf-600: #2e6b3f;
+  --leaf-line: #4f8a5e;
+  --lime-300: #d4a55a;
+  --paper: #f1f4e8;
+  --sand: #e9dfc7;
+  --sand-line: #c9bb97;
+  --white: #ffffff;
+  --photo-before: #d9d2bc;
+  --photo-after: #bfd6a8;
+  --ink-muted: #4c5a4e;
+  --ink-body: #3e4b40;
+  --ink-on-lime: #4a3a1e;
   --on-dark-muted: #c9d6c4;
   --on-dark-nav: #dce6d2;
   --on-leaf: #d7e3d1;
@@ -46,30 +143,6 @@
   --on-leaf: #fbe6da;
   --border: #e2d3c2;
   --dot: #c4ae9d;
-}
-[data-theme="tierra"] {
-  --moss-900: #17321f;
-  --moss-700: #2a5136;
-  --moss-line: #3f6b4b;
-  --moss-border: #5e8a68;
-  --moss-dash: #6e9b72;
-  --leaf-600: #2e6b3f;
-  --leaf-line: #4f8a5e;
-  --lime-300: #d4a55a;
-  --paper: #f1f4e8;
-  --sand: #e9dfc7;
-  --sand-line: #c9bb97;
-  --white: #ffffff;
-  --photo-before: #d9d2bc;
-  --photo-after: #bfd6a8;
-  --ink-muted: #4c5a4e;
-  --ink-body: #3e4b40;
-  --ink-on-lime: #4a3a1e;
-  --on-dark-muted: #c9d6c4;
-  --on-dark-nav: #dce6d2;
-  --on-leaf: #d7e3d1;
-  --border: #d5dccb;
-  --dot: #a9b7a3;
 }
 :root {
   --space-1: 4px;

@@ -1,7 +1,7 @@
 // Shape of the editable site content. Keep it in sync with src/i18n/*.json;
 // it is also the schema to model in the headless CMS.
 
-export type Theme = 'musgo' | 'tierra' | 'arcilla';
+export type Theme = 'sol' | 'musgo' | 'brote' | 'flor' | 'tierra' | 'arcilla';
 
 export interface Photo {
   src: string | null;
