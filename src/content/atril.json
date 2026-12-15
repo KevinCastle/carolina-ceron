@@ -1,0 +1,207 @@
+{
+  "portada": {
+    "etiqueta": "Ingeniera agrónoma UC · Visitas a domicilio",
+    "titulo": "Tus plantas,\nen {buenas}\n{manos.}",
+    "bajada": "Voy a tu casa, descubro qué le pasa a tu jardín, huerto o plantas de interior y te dejo un plan simple para que vuelvan a crecer sanas.",
+    "bajada_movil": "Voy a tu casa, descubro qué le pasa a tu jardín o tus plantas y te dejo un plan simple para que vuelvan a crecer sanas.",
+    "nota": "mándame una foto de tu planta",
+    "boton": "Escríbeme por WhatsApp",
+    "boton_secundario": "Ver servicios",
+    "cinta": "Diagnóstico y rescate de plantas\nControl de plagas\nTrasplantes\nMantención de jardines\nHuertos y hortalizas\nNutrición y fertilización\nAsesoría y plan de cuidado",
+    "sello": "Ingeniera agrónoma\nPlantas sanas",
+    "ficha_titulo": "Ficha de campo",
+    "ficha": [
+      {
+        "etiqueta": "Nombre",
+        "valor": "Carolina Cerón"
+      },
+      {
+        "etiqueta": "Especie",
+        "valor": "Ing. agrónoma"
+      },
+      {
+        "etiqueta": "Hábitat",
+        "valor": "Santiago, Chile"
+      }
+    ]
+  },
+  "secciones": {
+    "servicios_titulo": "Lo que hago por tus plantas",
+    "servicios_nota": "(y por ti)",
+    "servicios_bajada": "Cada visita parte con un diagnóstico. Desde ahí defino lo que tu jardín necesita, ni más ni menos.",
+    "trabajos_titulo": "Notas de terreno"
+  },
+  "servicios": [
+    {
+      "titulo": "Diagnóstico y rescate de plantas",
+      "texto": "Reviso hojas, raíces, suelo, riego y luz para encontrar qué le pasa a tu planta y cómo recuperarla.",
+      "texto_movil": "Encuentro qué le pasa a tu planta y cómo recuperarla.",
+      "precio": "Precio según visita",
+      "nota": "",
+      "icono": "diagnostico"
+    },
+    {
+      "titulo": "Control de plagas",
+      "texto": "Identifico la plaga o enfermedad y la controlo con el método menos agresivo posible para tus plantas y tu casa.",
+      "texto_movil": "Identifico la plaga y la controlo con el método menos agresivo.",
+      "precio": "Precio según visita",
+      "nota": "",
+      "icono": "plagas"
+    },
+    {
+      "titulo": "Trasplantes",
+      "texto": "Cambio de maceta o a suelo con el sustrato justo, cuidando las raíces para que no se estrese.",
+      "texto_movil": "Cambio de maceta o a suelo con el sustrato justo, cuidando las raíces.",
+      "precio": "Desde $[PRECIO]",
+      "nota": "",
+      "icono": "trasplantes"
+    },
+    {
+      "titulo": "Mantención de jardines",
+      "texto": "Poda, limpieza, control de malezas y revisiones periódicas para un jardín sano todo el año.",
+      "texto_movil": "Poda, limpieza, control de malezas y revisiones periódicas.",
+      "precio": "Desde $[PRECIO]",
+      "nota": "",
+      "icono": "mantencion"
+    },
+    {
+      "titulo": "Huertos y hortalizas",
+      "texto": "Diseño y puesta en marcha de huertos en patio o balcón: qué hortalizas plantar, cuándo y cómo regarlas.",
+      "texto_movil": "Huertos en patio o balcón: qué plantar, cuándo y cómo regar.",
+      "precio": "Desde $[PRECIO]",
+      "nota": "",
+      "icono": "huertos"
+    },
+    {
+      "titulo": "Nutrición y fertilización",
+      "texto": "Plan de abonado según la especie y tu suelo, con productos y dosis claras para que lo sigas sin enredos.",
+      "texto_movil": "Plan de abonado según la especie y tu suelo, con productos y dosis claras.",
+      "precio": "Desde $[PRECIO]",
+      "nota": "",
+      "icono": "nutricion"
+    },
+    {
+      "titulo": "Asesoría y plan de cuidado",
+      "texto": "Una pauta escrita con riego, abono y calendario de tareas. Presencial o por videollamada.",
+      "texto_movil": "Pauta escrita con riego, abono y calendario. Presencial o por videollamada.",
+      "precio": "Desde $[PRECIO]",
+      "nota": "¡ideal si estás lejos!",
+      "icono": "asesoria"
+    }
+  ],
+  "plano": {
+    "mostrar": true,
+    "titulo": "¿Jardín nuevo o por renovar?",
+    "texto": "Te entrego un plano de tu jardín con cada planta en su lugar y un presupuesto detallado, para que sepas qué se planta, dónde y cuánto cuesta antes de empezar.",
+    "nota": "sin sorpresas",
+    "boton": "Pídeme un plano",
+    "mensaje": "Hola Caro, quiero un plano y presupuesto para mi jardín."
+  },
+  "proceso": {
+    "titulo": "De semilla a jardín",
+    "pasos": [
+      {
+        "titulo": "Te visito y diagnostico",
+        "texto": "Conversamos qué te preocupa y reviso todo: suelo, exposición, riego y el estado de cada planta."
+      },
+      {
+        "titulo": "Te propongo un plan",
+        "texto": "Qué haría, en qué orden y cuánto cuesta. Tú decides qué hacer y cuándo, sin presiones."
+      },
+      {
+        "titulo": "Trabajo y acompaño",
+        "texto": "Hago el trabajo, te dejo indicaciones y después reviso cómo van tus plantas."
+      }
+    ]
+  },
+  "trabajos": [
+    {
+      "titulo": "[Jardín seco → verde otra vez]",
+      "categoria": "mantencion",
+      "comuna": "[Comuna]",
+      "antes": null,
+      "despues": null
+    },
+    {
+      "titulo": "[Un ficus con espacio nuevo]",
+      "categoria": "trasplantes",
+      "comuna": "[Comuna]",
+      "antes": null,
+      "despues": null
+    },
+    {
+      "titulo": "[Del balcón vacío al huerto]",
+      "categoria": "huertos",
+      "comuna": "[Comuna]",
+      "antes": null,
+      "despues": null
+    },
+    {
+      "titulo": "[Rosales sin pulgón]",
+      "categoria": "plagas",
+      "comuna": "[Comuna]",
+      "antes": null,
+      "despues": null
+    },
+    {
+      "titulo": "[Un limonero con fuerzas]",
+      "categoria": "nutricion",
+      "comuna": "[Comuna]",
+      "antes": null,
+      "despues": null
+    },
+    {
+      "titulo": "[Rescate de una monstera]",
+      "categoria": "diagnostico",
+      "comuna": "[Comuna]",
+      "antes": null,
+      "despues": null
+    }
+  ],
+  "sobre_mi": {
+    "titulo": "Soy Caro, y las plantas\nson {mi idioma.}",
+    "texto": "Soy ingeniera agrónoma. Antes de recomendar cualquier producto miro el suelo, el riego y la luz, porque casi siempre el problema empieza ahí y no en la planta.\n\n[Un párrafo personal: por qué te gustan las plantas, qué jardines disfrutas más, alguna planta favorita.]",
+    "foto": null,
+    "saludo": "¡hola!",
+    "datos": [
+      {
+        "etiqueta": "Formación",
+        "valor": "Pontificia Universidad Católica de Chile",
+        "cursiva": false
+      },
+      {
+        "etiqueta": "Trabajos realizados",
+        "valor": "[N°]",
+        "cursiva": false
+      },
+      {
+        "etiqueta": "Planta favorita",
+        "valor": "Solanum lycopersicum",
+        "cursiva": true
+      }
+    ],
+    "firma": "— Caro"
+  },
+  "contacto": {
+    "whatsapp": "56999739028",
+    "mensaje": "Hola Caro, vi tu página y quiero consultar por mis plantas. Te mando una foto.",
+    "correo": "carolina.cern@uc.cl",
+    "comunas": "[Comunas donde atiendes]",
+    "titulo": "¿Tu planta\nse ve triste?",
+    "bajada": "Escríbeme por WhatsApp con una foto y te cuento qué le pasa y cómo la podemos ayudar.",
+    "boton": "Escríbeme por WhatsApp",
+    "nota": "así de simple ✿",
+    "chat_nombre": "Carolina Cerón",
+    "chat_respuesta": "¡Hola! Ya la vi. Cuéntame dónde está ubicada y cada cuánto la riegas."
+  },
+  "datos_sitio": {
+    "titulo": "Carolina Cerón · Ingeniera agrónoma en Santiago",
+    "descripcion": "Visitas a domicilio en Santiago: diagnóstico y rescate de plantas, control de plagas, trasplantes, mantención de jardines, huertos y nutrición."
+  },
+  "marca": {
+    "nombre": "Carolina Cerón",
+    "profesion": "ingeniera agrónoma",
+    "pie": "Ingeniera agrónoma · Santiago, Chile",
+    "pie_nota": "hecho con cariño y mucha clorofila"
+  }
+}

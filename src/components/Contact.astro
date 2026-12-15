@@ -22,10 +22,6 @@ const { contactSection: section, contact } = content;
         {section.cta}
       </a>
       <div class="links">
-        <a href={contact.instagramUrl} class="pill-link" rel="noopener">
-          <Icon name="instagram" size={18} strokeWidth={1.8} />
-          @{contact.instagramUser}
-        </a>
         {contact.email && (
           <a href={`mailto:${contact.email}`} class="pill-link">
             <Icon name="mail" size={18} strokeWidth={1.8} />

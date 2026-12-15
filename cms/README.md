@@ -10,14 +10,14 @@ Panel donde Caro edita los textos y fotos del sitio y arma los presupuestos de j
   - El código está en `jardines/`.
 - `migrations/`: las tablas del planificador. Se aplican junto con las de Atril.
 - `wrangler.jsonc`: nombres e ids de Cloudflare (Worker, D1, R2, KV).
-- `seed.ts`: el contenido que tenía el sitio en `../src/i18n/es.json`, para cargar una base vacía.
+- `seed.ts`: carga en una base vacía la copia de lo publicado (`../src/content/atril.json`).
 
 ## Local
 
 ```sh
 pnpm install
 cp .dev.vars.example .dev.vars
-pnpm seed                                                  # carga el contenido de es.json
+pnpm seed                                                  # carga la copia de lo publicado
 pnpm atril user --email tu@correo.cl --name "Tu nombre"     # muestra una contraseña
 pnpm dev                                                   # http://localhost:8787
 ```

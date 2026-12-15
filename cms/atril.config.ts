@@ -1,8 +1,8 @@
 import { defineConfig, f } from 'atril-cms'
 
 /**
- * Lo que Caro puede editar en su sitio. Los textos de la interfaz (menú, "desliza →",
- * "Antes / Después"…) siguen en ../src/i18n/es.json y no pasan por el panel.
+ * Todo lo que Caro ve en su sitio se edita aquí. Solo los textos de interfaz (menú, "desliza →",
+ * "Antes / Después", etiquetas para lectores de pantalla) siguen en ../src/i18n/es.json.
  */
 
 /** Los servicios, para elegir el tipo de cada trabajo. */
@@ -40,11 +40,42 @@ export default defineConfig({
           rows: 3,
         }),
         nota: f.text({ label: 'Nota escrita a mano', help: 'La frase con letra manuscrita junto al botón.', max: 40 }),
+        boton: f.text({ label: 'Botón de WhatsApp', required: true, max: 30 }),
+        boton_secundario: f.text({ label: 'Botón para ver servicios', required: true, max: 24 }),
         cinta: f.textarea({
           label: 'Palabras de la cinta',
           help: 'La franja que se mueve bajo la portada. Una palabra o frase corta por línea.',
           rows: 6,
         }),
+        sello: f.textarea({
+          label: 'Sello que gira',
+          help: 'Dos frases cortas, una por línea. Se escriben en mayúsculas alrededor del sello.',
+          rows: 2,
+          max: 40,
+        }),
+        ficha_titulo: f.text({ label: 'Título de la ficha', help: 'La ficha de herbario junto a la planta.', required: true, max: 24 }),
+        ficha: f.list({
+          label: 'Líneas de la ficha',
+          itemLabel: 'etiqueta',
+          min: 1,
+          max: 4,
+          fields: {
+            etiqueta: f.text({ label: 'Etiqueta', required: true, max: 12, placeholder: 'Nombre' }),
+            valor: f.text({ label: 'Valor', required: true, max: 24 }),
+          },
+        }),
+      },
+    },
+
+    secciones: {
+      type: 'single',
+      label: 'Títulos de secciones',
+      description: 'Los títulos de Servicios y Trabajos. Los de las otras secciones están en cada una.',
+      fields: {
+        servicios_titulo: f.text({ label: 'Título de Servicios', required: true, max: 40 }),
+        servicios_nota: f.text({ label: 'Nota a mano junto al título de Servicios', max: 20 }),
+        servicios_bajada: f.textarea({ label: 'Texto junto al título de Servicios', max: 160, rows: 2 }),
+        trabajos_titulo: f.text({ label: 'Título de Trabajos', required: true, max: 40 }),
       },
     },
 
@@ -145,6 +176,7 @@ export default defineConfig({
           max: 1200,
         }),
         foto: f.image({ label: 'Tu foto' }),
+        saludo: f.text({ label: 'Saludo junto a la foto', max: 16, placeholder: '¡hola!' }),
         datos: f.list({
           label: 'Datos',
           help: 'Las líneas cortas junto a tu foto.',
@@ -156,6 +188,7 @@ export default defineConfig({
             cursiva: f.boolean({ label: 'En cursiva (por ejemplo, un nombre científico)' }),
           },
         }),
+        firma: f.text({ label: 'Firma', max: 20, placeholder: '— Caro' }),
       },
     },
 
@@ -170,10 +203,19 @@ export default defineConfig({
           max: 120,
         }),
         correo: f.text({ label: 'Correo', max: 80 }),
-        instagram: f.text({ label: 'Usuario de Instagram', help: 'Sin la @.', max: 40 }),
         comunas: f.text({ label: 'Comunas donde atiendes', max: 120 }),
         titulo: f.textarea({ label: 'Título de la sección', help: RESALTADO, required: true, rows: 2, max: 50 }),
         bajada: f.textarea({ label: 'Texto de la sección', max: 200, rows: 3 }),
+        boton: f.text({ label: 'Botón de WhatsApp', required: true, max: 30 }),
+        nota: f.text({ label: 'Nota escrita a mano', help: 'Bajo la vista previa del chat.', max: 30 }),
+        chat_nombre: f.text({ label: 'Nombre en el chat de ejemplo', required: true, max: 30 }),
+        chat_respuesta: f.textarea({
+          label: 'Tu respuesta en el chat de ejemplo',
+          help: 'El primer mensaje es el de WhatsApp de arriba.',
+          required: true,
+          max: 120,
+          rows: 2,
+        }),
       },
     },
 
@@ -184,6 +226,23 @@ export default defineConfig({
       fields: {
         titulo: f.text({ label: 'Título', required: true, max: 65 }),
         descripcion: f.textarea({ label: 'Descripción', required: true, max: 160, rows: 3 }),
+      },
+    },
+
+    marca: {
+      type: 'single',
+      label: 'Nombre y pie de página',
+      fields: {
+        nombre: f.text({ label: 'Nombre', help: 'En el logo, el pie y la ficha para Google.', required: true, max: 30 }),
+        profesion: f.text({ label: 'Profesión bajo el nombre', help: 'Va con letra manuscrita junto al logo.', required: true, max: 30 }),
+        pie: f.text({
+          label: 'Línea del pie',
+          help: 'Va después de "© año · tu nombre ·".',
+          required: true,
+          max: 60,
+          placeholder: 'Ingeniera agrónoma · Santiago, Chile',
+        }),
+        pie_nota: f.text({ label: 'Nota escrita a mano del pie', max: 50 }),
       },
     },
   },

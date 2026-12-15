@@ -1,25 +1,26 @@
 import es from '../i18n/es.json';
-import type { ServiceIcon, ServiceVariant, SiteContent } from './types';
+import snapshot from '../content/atril.json';
+import type { ServiceIcon, ServiceVariant, SiteContent, UiContent } from './types';
 
-const locales = { es: es as SiteContent } satisfies Record<string, SiteContent>;
+const locales = { es: es as UiContent } satisfies Record<string, UiContent>;
 
 export type Locale = keyof typeof locales;
 
 /**
  * Contenido del sitio.
  *
- * Con ATRIL_URL definido (por ejemplo https://cms.carolinaceron.cl), lo que Caro edita en el
- * panel se lee de Atril y se monta sobre es.json, que sigue aportando los textos de la interfaz
- * (menú, "desliza →", "Antes / Después"…). Sin ATRIL_URL se usa es.json tal cual, útil para
- * trabajar en el diseño sin el CMS.
+ * Todo lo que Caro ve en la página se edita en el panel (Atril). Con ATRIL_URL definido (por
+ * ejemplo https://cms.carolinaceron.cl) se lee lo publicado ahí; sin ATRIL_URL se usa
+ * src/content/atril.json, una copia de lo publicado que se actualiza con `npm run contenido`.
+ * src/i18n/es.json aporta solo los textos de interfaz (menú, "desliza →", "Antes / Después"…).
  *
  * Si Atril no responde, el build falla a propósito: así queda en línea la última versión buena
  * en vez de publicar contenido viejo sin que nadie se entere.
  */
 export async function getContent(locale: Locale = 'es'): Promise<SiteContent> {
-  const base = locales[locale];
   const url = import.meta.env.ATRIL_URL;
-  const content = url ? withAtril(base, await fetchAtril(url)) : base;
+  const cms = url ? await fetchAtril(url) : (snapshot as unknown as AtrilContent);
+  const content = buildContent(locales[locale], cms);
   return numberSections(import.meta.env.MOSTRAR_PENDIENTES === '1' ? content : hidePending(content));
 }
 
@@ -94,55 +95,81 @@ interface Image {
   alt: string;
 }
 
-interface AtrilContent {
-  portada: { etiqueta: string; titulo: string; bajada: string; bajada_movil?: string; nota: string; cinta: string };
+export interface AtrilContent {
+  portada: {
+    etiqueta: string;
+    titulo: string;
+    bajada: string;
+    bajada_movil?: string;
+    nota: string;
+    boton: string;
+    boton_secundario: string;
+    cinta: string;
+    sello: string;
+    ficha_titulo: string;
+    ficha: { etiqueta: string; valor: string }[];
+  };
+  secciones: { servicios_titulo: string; servicios_nota: string; servicios_bajada: string; trabajos_titulo: string };
+  plano: { mostrar: boolean; titulo: string; texto: string; nota: string; boton: string; mensaje: string };
   proceso: { titulo: string; pasos: { titulo: string; texto: string }[] };
   sobre_mi: {
     titulo: string;
     texto: string;
     foto: Image | null;
+    saludo: string;
     datos: { etiqueta: string; valor: string; cursiva: boolean }[];
+    firma: string;
   };
   contacto: {
     whatsapp: string;
     mensaje: string;
     correo: string;
-    instagram: string;
     comunas: string;
     titulo: string;
     bajada: string;
+    boton: string;
+    nota: string;
+    chat_nombre: string;
+    chat_respuesta: string;
   };
   datos_sitio: { titulo: string; descripcion: string };
-  /** Opcional: un CMS anterior a esta colección no la tiene. */
-  plano: { mostrar: boolean; titulo: string; texto: string; nota: string; boton: string; mensaje: string } | null;
+  marca: { nombre: string; profesion: string; pie: string; pie_nota: string };
   servicios: { titulo: string; texto: string; texto_movil?: string; precio: string; nota: string; icono: ServiceIcon | null }[];
   trabajos: { titulo: string; categoria: string; comuna: string; antes: Image | null; despues: Image | null }[];
 }
 
-const SINGLES = ['portada', 'proceso', 'sobre_mi', 'contacto', 'datos_sitio'] as const;
-const LISTS = ['servicios', 'trabajos'] as const;
+export const SINGLES = ['portada', 'secciones', 'plano', 'proceso', 'sobre_mi', 'contacto', 'datos_sitio', 'marca'] as const;
+export const LISTS = ['servicios', 'trabajos'] as const;
 
-async function get<T>(base: string, collection: string): Promise<T> {
+async function get<T>(base: string, collection: string): Promise<T | null> {
   const res = await fetch(`${base.replace(/\/$/, '')}/api/content/${collection}`);
-  if (!res.ok) throw new Error(`Atril respondió ${res.status} al pedir "${collection}" (${base})`);
-  return res.json() as Promise<T>;
-}
-
-/** Una colección nueva que el CMS desplegado quizá aún no tiene: si no está, null. */
-async function getOptional<T>(base: string, collection: string): Promise<T | null> {
-  const res = await fetch(`${base.replace(/\/$/, '')}/api/content/${collection}`);
+  // Una colección nueva que el CMS desplegado aún no tiene publicada.
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Atril respondió ${res.status} al pedir "${collection}" (${base})`);
   return res.json() as Promise<T>;
 }
 
+/**
+ * Lo publicado en Atril. Un campo o una colección que aún no existe allá (recién agregada al
+ * panel y no publicada) se completa con la copia local, para que el build no se rompa.
+ */
 async function fetchAtril(base: string): Promise<AtrilContent> {
-  const [plano, singles, lists] = await Promise.all([
-    getOptional<{ data: AtrilContent['plano'] }>(base, 'plano').then((e) => e?.data ?? null),
-    Promise.all(SINGLES.map((c) => get<{ data: unknown }>(base, c).then((e) => [c, e.data] as const))),
-    Promise.all(LISTS.map((c) => get<{ data: unknown }[]>(base, c).then((all) => [c, all.map((e) => e.data)] as const))),
+  const local = snapshot as unknown as Record<string, unknown>;
+  const [singles, lists] = await Promise.all([
+    Promise.all(
+      SINGLES.map(async (c) => {
+        const entry = await get<{ data: Record<string, unknown> }>(base, c);
+        return [c, { ...(local[c] as object), ...(entry?.data ?? {}) }] as const;
+      }),
+    ),
+    Promise.all(
+      LISTS.map(async (c) => {
+        const all = await get<{ data: unknown }[]>(base, c);
+        return [c, all ? all.map((e) => e.data) : local[c]] as const;
+      }),
+    ),
   ]);
-  return { ...Object.fromEntries([...singles, ...lists]), plano } as unknown as AtrilContent;
+  return Object.fromEntries([...singles, ...lists]) as unknown as AtrilContent;
 }
 
 /** "Tus plantas,\nen {buenas}\n{manos.}" → ["Tus plantas,", "en {buenas}", "{manos.}"] */
@@ -194,31 +221,38 @@ export function serviceSpan(i: number, total: number): number {
   return 4;
 }
 
-function withAtril(base: SiteContent, cms: AtrilContent): SiteContent {
-  const { portada, proceso, sobre_mi, contacto, datos_sitio } = cms;
+/** Junta lo publicado en el panel con los textos de interfaz en la forma que usan los componentes. */
+function buildContent(ui: UiContent, cms: AtrilContent): SiteContent {
+  const { portada, secciones, plano, proceso, sobre_mi, contacto, datos_sitio, marca } = cms;
   return {
-    ...base,
-    meta: { ...base.meta, title: datos_sitio.titulo, description: datos_sitio.descripcion },
+    meta: { ...ui.meta, title: datos_sitio.titulo, description: datos_sitio.descripcion },
+    brand: { name: marca.nombre, tagline: marca.profesion },
     contact: {
-      ...base.contact,
+      ...ui.contact,
       whatsapp: contacto.whatsapp,
       whatsappMessage: contacto.mensaje,
       email: contacto.correo,
-      instagramUser: contacto.instagram,
-      instagramUrl: `https://instagram.com/${contacto.instagram.replace(/^@/, '')}`,
       areas: contacto.comunas,
     },
+    nav: ui.nav,
     hero: {
-      ...base.hero,
       badge: portada.etiqueta,
       titleLines: toLines(portada.titulo),
       lead: portada.bajada,
       ...(portada.bajada_movil ? { leadMobile: portada.bajada_movil } : {}),
+      primaryCta: portada.boton,
+      secondaryCta: portada.boton_secundario,
       handNote: portada.nota,
+      // El sello gira: el texto se repite y se separa con ✺ para que cierre el círculo.
+      stamp: `${toLines(portada.sello).join(' ✺ ').toUpperCase()} ✺ `,
+      card: { title: portada.ficha_titulo, rows: portada.ficha.map((r) => ({ label: r.etiqueta, value: r.valor })) },
     },
     marquee: toLines(portada.cinta),
     services: {
-      ...base.services,
+      ...ui.services,
+      title: secciones.servicios_titulo,
+      titleNote: secciones.servicios_nota,
+      lead: secciones.servicios_bajada,
       items: cms.servicios.map((s, i, all) => ({
         icon: s.icono ?? 'asesoria',
         variant: variantAt(i, all.length),
@@ -229,24 +263,23 @@ function withAtril(base: SiteContent, cms: AtrilContent): SiteContent {
         ...(s.nota ? { note: s.nota } : {}),
       })),
     },
-    plan: cms.plano
-      ? {
-          ...base.plan,
-          show: cms.plano.mostrar,
-          title: cms.plano.titulo,
-          text: cms.plano.texto,
-          note: cms.plano.nota,
-          cta: cms.plano.boton,
-          message: cms.plano.mensaje,
-        }
-      : base.plan,
+    plan: {
+      ...ui.plan,
+      show: plano.mostrar,
+      title: plano.titulo,
+      text: plano.texto,
+      note: plano.nota,
+      cta: plano.boton,
+      message: plano.mensaje,
+    },
     process: {
-      ...base.process,
+      ...ui.process,
       title: proceso.titulo,
       steps: proceso.pasos.map((p) => ({ title: p.titulo, text: p.texto })),
     },
     works: {
-      ...base.works,
+      ...ui.works,
+      title: secciones.trabajos_titulo,
       items: cms.trabajos.map((w) => ({
         category: WORK_CATEGORIES[w.categoria] ?? w.categoria,
         location: w.comuna,
@@ -256,17 +289,28 @@ function withAtril(base: SiteContent, cms: AtrilContent): SiteContent {
       })),
     },
     about: {
-      ...base.about,
+      eyebrow: ui.about.eyebrow,
       titleLines: toLines(sobre_mi.titulo),
       paragraphs: paragraphs(sobre_mi.texto),
       photo: {
-        ...base.about.photo,
+        ...ui.about.photo,
         src: sobre_mi.foto?.url ?? null,
-        alt: sobre_mi.foto?.alt || base.about.photo.alt,
+        alt: sobre_mi.foto?.alt || ui.about.photo.alt,
       },
+      greeting: sobre_mi.saludo,
       facts: sobre_mi.datos.map((d) => ({ label: d.etiqueta, value: d.valor, ...(d.cursiva ? { italic: true } : {}) })),
+      signature: sobre_mi.firma,
     },
-    contactSection: { ...base.contactSection, titleLines: toLines(contacto.titulo), lead: contacto.bajada },
+    contactSection: {
+      eyebrow: ui.contactSection.eyebrow,
+      titleLines: toLines(contacto.titulo),
+      lead: contacto.bajada,
+      cta: contacto.boton,
+      chat: { ...ui.contactSection.chat, name: contacto.chat_nombre, reply: contacto.chat_respuesta },
+      handNote: contacto.nota,
+      floatingLabel: ui.contactSection.floatingLabel,
+    },
+    footer: { copyright: `© {year} · ${marca.nombre} · ${marca.pie}`, handNote: marca.pie_nota },
   };
 }
 

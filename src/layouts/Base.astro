@@ -26,7 +26,6 @@ const jsonLd = {
   areaServed: contact.areas
     ? contact.areas.split(/,|·| y /).map((name) => name.trim()).filter(Boolean).map((name) => ({ '@type': 'City', name }))
     : { '@type': 'City', name: 'Santiago' },
-  sameAs: [contact.instagramUrl],
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Servicios',

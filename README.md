@@ -17,16 +17,19 @@ Requiere Node >= 22.23.4.
 Caro edita el contenido en su panel ([Atril](https://github.com/KevinCastle/atril), en `cms/`).
 Ver `cms/README.md` para levantarlo y desplegarlo.
 
-- `src/lib/content.ts` → `getContent(locale)` es el único punto de lectura. Con la variable
-  `ATRIL_URL` (por ejemplo `https://cms.carolinaceron.cl`) trae lo publicado en el panel y lo
-  monta sobre `src/i18n/es.json`. Sin ella usa `es.json` tal cual, para trabajar en el diseño.
+- Todo lo que se ve en la página se edita en el panel. `src/lib/content.ts` → `getContent(locale)`
+  es el único punto de lectura: con `ATRIL_URL` (por ejemplo `https://cms.carolinaceron.cl`) trae
+  lo publicado; sin ella usa `src/content/atril.json`, una copia de lo publicado.
   Si Atril no responde, el build falla y queda en línea la versión anterior.
-- `src/i18n/es.json` sigue teniendo los textos de interfaz que Caro no edita (menú,
-  "desliza →", "Antes / Después", la ficha del hero, el footer) y sirve de respaldo.
+- `npm run contenido` actualiza esa copia desde el panel. No se edita a mano. El CMS la usa
+  también para cargar una base vacía (`cms/seed.ts`).
+- `src/i18n/es.json` tiene solo los textos de interfaz que no pasan por el panel: menú,
+  "desliza →", "Antes / Después", etiquetas para lectores de pantalla y la parte fija de los
+  encabezados de sección.
 - El estilo de cada tarjeta de servicio sale de su posición (la primera oscura, la última ancha),
   así el diseño aguanta que Caro agregue o reordene servicios.
 - Palabras resaltadas en títulos: `{texto}`, también en el panel.
-- `meta.theme`: `sol` (principal) | `musgo` | `brote` | `flor` | `tierra` | `arcilla` (paletas del design system), en `es.json`.
+- `meta.theme` en `es.json`: `sol` (principal) | `musgo` | `brote` | `flor` | `tierra` | `arcilla` (paletas del design system).
 
 ### Imagen para compartir
 
@@ -51,7 +54,8 @@ El sitio es estático: cuando Caro publica, Atril llama al deploy hook del sitio
 
 ```
 src/
-  i18n/es.json        contenidos
+  content/atril.json  copia de lo publicado en el panel (npm run contenido)
+  i18n/es.json        textos de interfaz
   lib/                tipos y carga de contenido
   styles/             tokens del design system + estilos base
   components/         una sección por componente

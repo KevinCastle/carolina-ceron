@@ -1,5 +1,5 @@
-// Shape of the editable site content. Keep it in sync with src/i18n/*.json;
-// it is also the schema to model in the headless CMS.
+// Forma del contenido que usan los componentes. Se arma en src/lib/content.ts juntando lo que
+// Caro edita en el panel (Atril) con los textos de interfaz de src/i18n/es.json (UiContent).
 
 export type Theme = 'sol' | 'musgo' | 'brote' | 'flor' | 'tierra' | 'arcilla';
 
@@ -45,8 +45,6 @@ export interface SiteContent {
     whatsappMessage: string;
     whatsappLabel: string;
     email: string;
-    instagramUser: string;
-    instagramUrl: string;
     areas: string;
   };
   nav: {
@@ -96,7 +94,6 @@ export interface SiteContent {
   works: {
     eyebrow: string;
     title: string;
-    instagramCta: string;
     swipeHint: string;
     beforeLabel: string;
     afterLabel: string;
@@ -122,4 +119,22 @@ export interface SiteContent {
     handNote: string;
   };
   footer: { copyright: string; handNote: string };
+}
+
+/**
+ * Los textos de interfaz que no pasan por el panel: menú, etiquetas accesibles, "desliza →",
+ * "Antes / Después" y el formato de los encabezados de sección. Viven en src/i18n/es.json.
+ */
+export interface UiContent {
+  meta: Pick<SiteContent['meta'], 'theme' | 'url'>;
+  contact: Pick<SiteContent['contact'], 'whatsappLabel'>;
+  nav: SiteContent['nav'];
+  services: Pick<SiteContent['services'], 'eyebrow' | 'swipeHint' | 'pricePending'>;
+  plan: Pick<SiteContent['plan'], 'eyebrow'>;
+  process: Pick<SiteContent['process'], 'eyebrow'>;
+  works: Pick<SiteContent['works'], 'eyebrow' | 'swipeHint' | 'beforeLabel' | 'afterLabel'>;
+  about: Pick<SiteContent['about'], 'eyebrow'> & { photo: Pick<Photo, 'alt' | 'placeholder'> };
+  contactSection: Pick<SiteContent['contactSection'], 'eyebrow' | 'floatingLabel'> & {
+    chat: Pick<SiteContent['contactSection']['chat'], 'subtitle' | 'photoLabel'>;
+  };
 }

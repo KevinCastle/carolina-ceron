@@ -1,12 +1,10 @@
 ---
-import Icon from './Icon.astro';
 import type { SiteContent } from '../lib/types';
 
 interface Props {
   content: SiteContent['works'];
-  instagramUrl: string;
 }
-const { content, instagramUrl } = Astro.props;
+const { content } = Astro.props;
 
 const tilts = [-1.6, 1.2, -0.8, 1, -1.4, 1.6];
 const tapeTilts = [3, -4, -2, 4, 2, -3];
@@ -17,10 +15,6 @@ const tapeTilts = [3, -4, -2, 4, 2, -3];
       <span class="eyebrow">{content.eyebrow}</span>
       <h2 id="trabajos-title" class="h2">{content.title}</h2>
     </div>
-    <a href={instagramUrl} class="ig-link ig-link--top" rel="noopener">
-      <Icon name="instagram" size={20} strokeWidth={1.8} />
-      {content.instagramCta}
-    </a>
     <span class="swipe-hint">{content.swipeHint}</span>
   </div>
 
@@ -50,11 +44,6 @@ const tapeTilts = [3, -4, -2, 4, 2, -3];
       </article>
     ))}
   </div>
-
-  <a href={instagramUrl} class="ig-link ig-link--bottom" rel="noopener">
-    <Icon name="instagram" size={20} strokeWidth={1.8} />
-    {content.instagramCta}
-  </a>
 </section>
 
 <style>
@@ -62,16 +51,6 @@ const tapeTilts = [3, -4, -2, 4, 2, -3];
   .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; }
   .head-title { display: flex; flex-direction: column; gap: 14px; }
 
-  .ig-link {
-    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    min-height: 50px;
-    padding: 0 22px;
-    border-radius: var(--radius-pill);
-    border: 1.5px solid var(--moss-900);
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .ig-link--bottom { display: none; }
 
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px 36px; }
 
@@ -120,8 +99,6 @@ const tapeTilts = [3, -4, -2, 4, 2, -3];
     .works { padding-top: 72px; padding-bottom: 64px; gap: 16px; }
     .head { flex-wrap: nowrap; gap: 12px; }
     .head-title { gap: 12px; }
-    .ig-link--top { display: none; }
-    .ig-link--bottom { display: flex; min-height: 52px; margin-top: 8px; }
     .grid { display: flex; gap: 18px; }
     .polaroid { width: 270px; padding: 12px 12px 18px; gap: 10px; box-shadow: 0 8px 22px color-mix(in srgb, var(--moss-900) 14%, transparent); }
     .polaroid.lifted { transform: rotate(var(--tilt)); }

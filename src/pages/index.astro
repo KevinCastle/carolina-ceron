@@ -19,7 +19,7 @@ const content = await getContent('es');
     <Marquee items={content.marquee} />
     <Services content={content.services} plan={content.plan} contact={content.contact} />
     <Process content={content.process} />
-    {content.works.items.length > 0 && <Works content={content.works} instagramUrl={content.contact.instagramUrl} />}
+    {content.works.items.length > 0 && <Works content={content.works} />}
     <About content={content.about} />
     <Contact content={content} />
   </main>
