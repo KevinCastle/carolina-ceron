@@ -27,7 +27,7 @@ Al editar algo en `extensions/`, el panel se recompila solo.
 
 ## Producción
 
-Ya está desplegado en `https://carolina-ceron-cms.kevinacastles.workers.dev`, con el secreto
+Ya está desplegado en `https://cms.carolinaceron.cl` (la dirección workers.dev está apagada), con el secreto
 `DEPLOY_HOOK_URL` apuntando al deploy hook de Pages.
 
 - Publicar cambios: `pnpm run deploy`. Lleva `run`, porque `pnpm deploy` es otro comando.

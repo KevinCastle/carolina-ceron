@@ -12,8 +12,8 @@
   "compatibility_flags": ["global_fetch_strictly_public"],
   // Cloudflare crea el registro DNS y el certificado del subdominio al desplegar.
   "routes": [{ "pattern": "cms.carolinaceron.cl", "custom_domain": true }],
-  // La dirección workers.dev queda como respaldo; sin esto wrangler la apaga al haber dominio propio.
-  "workers_dev": true,
+  // Sin dirección workers.dev: todo pasa por cms.carolinaceron.cl y sus reglas de seguridad.
+  "workers_dev": false,
   "assets": {
     "directory": ".atril/admin",
     "binding": "ASSETS",
