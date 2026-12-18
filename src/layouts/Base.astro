@@ -8,20 +8,33 @@ interface Props {
   lang?: string;
 }
 const { content, lang = 'es' } = Astro.props;
-const { meta, contact, services } = content;
+const { meta, contact, services, about } = content;
 const pageUrl = meta.url + '/';
 const ogImage = meta.url + '/og.png';
+// La universidad sale del dato "Formación" de Sobre mí, si Caro lo completa en el panel.
+const education = about.facts.find((f) => /formaci/i.test(f.label) && f.value && !f.value.includes('['))?.value;
 
 // Ficha para buscadores: quién es, qué ofrece, dónde y cómo contactarla.
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
+  '@id': pageUrl + '#negocio',
   name: content.brand.name,
   description: meta.description,
   url: pageUrl,
   image: ogImage,
   telephone: '+' + contact.whatsapp.replace(/\D/g, ''),
   ...(contact.email ? { email: contact.email } : {}),
+  inLanguage: 'es-CL',
+  founder: {
+    '@type': 'Person',
+    '@id': pageUrl + '#caro',
+    name: content.brand.name,
+    jobTitle: 'Ingeniera agrónoma',
+    url: pageUrl,
+    ...(education ? { alumniOf: { '@type': 'CollegeOrUniversity', name: education } } : {}),
+  },
+  knowsAbout: services.items.map((s) => s.title),
   address: { '@type': 'PostalAddress', addressLocality: 'Santiago', addressCountry: 'CL' },
   areaServed: contact.areas
     ? contact.areas.split(/,|·| y /).map((name) => name.trim()).filter(Boolean).map((name) => ({ '@type': 'City', name }))

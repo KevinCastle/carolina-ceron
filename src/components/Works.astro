@@ -28,13 +28,13 @@ const tapeTilts = [3, -4, -2, 4, 2, -3];
         <div class="photos">
           <div class="photo photo--before">
             {work.before
-              ? <img src={work.before} alt={`${content.beforeLabel}: ${work.title}`} loading="lazy" />
+              ? <img src={work.before} alt={`${content.beforeLabel}: ${work.title}${work.location ? `, ${work.location}` : ''}`} loading="lazy" />
               : <span class="sr-only">{content.beforeLabel}</span>}
             <span class="tag tag--before" aria-hidden="true">{content.beforeLabel}</span>
           </div>
           <div class="photo photo--after">
             {work.after
-              ? <img src={work.after} alt={`${content.afterLabel}: ${work.title}`} loading="lazy" />
+              ? <img src={work.after} alt={`${content.afterLabel}: ${work.title}${work.location ? `, ${work.location}` : ''}`} loading="lazy" />
               : <span class="sr-only">{content.afterLabel}</span>}
             <span class="tag tag--after" aria-hidden="true">{content.afterLabel}</span>
           </div>
