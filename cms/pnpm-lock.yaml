@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       atril-cms:
-        specifier: ^0.4.1
-        version: 0.4.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/node@26.6.12)(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.4.0)(typescript@5.9.3)
+        specifier: ^0.5.0
+        version: 0.5.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/node@26.6.12)(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.4.0)(typescript@5.9.3)
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^5.20261207.1
@@ -296,6 +296,12 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/asap@5.3.1':
+    resolution: {integrity: sha512-1KTJua3BJz8zZJMq7bGqiezttlVMSkBe6ACDG9sQEvQJB+ZTpPkXL6w9fj6ZOcjbug3ZSyFFwJnS8jrmFZ8c9A==}
+
+  '@fontsource/sansita@5.3.1':
+    resolution: {integrity: sha512-ZyMvrUWn5OemQbICpSSjueYdLpFnFcGrgdGxlEDsZs9O8LKFyFPrxR/ap6pERHHtxLUS5O5gILFvfQ+giKHuvw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -890,8 +896,8 @@ packages:
   asynckit@0.4.0:
     resolution: {integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==}
 
-  atril-cms@0.4.1:
-    resolution: {integrity: sha512-LshtAgNAuP/bQNgiQ77pSMOMLA2DowWSUiA6KCVGlopejSA7Uk2L0THkY8EXJglZ9O4Gzf8883QKFtOo90qZxw==}
+  atril-cms@0.5.0:
+    resolution: {integrity: sha512-ELn2+XZD36KRZLuLixZIWeB/0dVZYsVVnHhgQbeZLC5M7EsM4k25rZpqD23QJTFfXl7c1ElSEQTYJViLVPmLkg==}
     engines: {node: '>=22.18'}
     hasBin: true
 
@@ -1716,6 +1722,10 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
+  '@fontsource-variable/asap@5.3.1': {}
+
+  '@fontsource/sansita@5.3.1': {}
+
   '@img/colour@1.1.0': {}
 
   '@img/sharp-darwin-arm64@0.35.5':
@@ -2267,10 +2277,12 @@ snapshots:
 
   asynckit@0.4.0: {}
 
-  atril-cms@0.4.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/node@26.6.12)(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.4.0)(typescript@5.9.3):
+  atril-cms@0.5.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/node@26.6.12)(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.4.0)(typescript@5.9.3):
     dependencies:
       '@cloudflare/workers-oauth-provider': 1.4.2
       '@cloudflare/workers-types': 5.20261209.1
+      '@fontsource-variable/asap': 5.3.1
+      '@fontsource/sansita': 5.3.1
       '@modelcontextprotocol/server': 2.5.0
       '@tiptap/starter-kit': 3.35.2
       '@tiptap/vue-3': 3.35.2(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(vue@3.5.47(typescript@5.9.3))
