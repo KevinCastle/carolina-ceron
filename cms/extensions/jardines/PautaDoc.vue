@@ -4,7 +4,7 @@ import BarrasAno from './BarrasAno.vue'
 import PlanCanvas from './PlanCanvas.vue'
 import PlantIcon from './PlantIcon.vue'
 import { ESTACIONES, ETAPA, MESES, cuidados, enFlor, especies, tareasDe, type Tarea } from './calendario.ts'
-import { LUZ, RIEGO, esHuerto, speciesCodes, type PlantDef, type ProjectData, type Riego, type Settings } from './shared.ts'
+import { LUZ, RIEGO, esHuerto, proporcionPlano, speciesCodes, type PlantDef, type ProjectData, type Riego, type Settings } from './shared.ts'
 
 const props = defineProps<{ data: ProjectData; settings: Settings; siteName: string }>()
 const emit = defineEmits<{ cui: [c: PlantDef, texto: string]; riego: [r: Riego, estacion: number, texto: string] }>()
@@ -49,7 +49,7 @@ function editaRiego(r: Riego, i: number, e: Event) {
     <p v-if="data.nota?.trim()" class="pd-nota">{{ data.nota }}</p>
 
     <template v-if="lista.length">
-      <div class="pd-plan" :style="{ aspectRatio: `${data.w + 2.6} / ${data.h + 2.6}` }"><PlanCanvas :data="data" :settings="settings" readonly /></div>
+      <div class="pd-plan" :style="{ aspectRatio: proporcionPlano(data) }"><PlanCanvas :data="data" :settings="settings" readonly /></div>
 
       <h2>Riego</h2>
       <div class="pd-tw">
@@ -133,7 +133,7 @@ td small { display: block; color: #66706b; font-size: 0.8rem; }
 .ed:hover { box-shadow: 0 0 0 4px #f6f3e6; background: #f6f3e6; }
 .ed:focus { box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--accent); }
 .pd-pie { margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d5dccb; font-size: 0.9rem; color: #4c5a4e; }
-@media (max-width: 600px) { .pd-who { text-align: left; } }
+@media screen and (max-width: 1400px) { .pd-who { text-align: left; } }
 @media print {
   .pd { padding: 0; border: 0; box-shadow: none; }
   .pd-plan { max-height: 115mm; }

@@ -692,8 +692,10 @@ const siteName = computed(() => session.site?.name ?? '')
   .jd-stage { grid-column: 1; grid-row: 1 / 3; }
   .jd-pal { grid-column: 2; grid-row: 1; }
   .jd-insp { grid-column: 2; grid-row: 2; }
-  .jd-pal .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; }
-  .jd-pal .chip { min-height: 32px; padding: 0 0.25rem; gap: 0.3rem; border-radius: 9px; font-size: 0.8rem; }
+  /* Tres columnas que se ajustan al nombre más largo de cada una: ningún texto se sale. */
+  .jd-pal .chips { display: grid; grid-template-columns: repeat(3, auto); gap: 0.25rem; }
+  .jd-pal .chip { min-height: 32px; padding: 0 0.3rem 0 0.25rem; gap: 0.25rem; border-radius: 9px; font-size: 0.78rem; white-space: nowrap; }
+  .jd-pal .chip i { width: 16px; height: 16px; }
 }
 @media (max-width: 900px) {
   .jd-plan { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: none; height: auto; }

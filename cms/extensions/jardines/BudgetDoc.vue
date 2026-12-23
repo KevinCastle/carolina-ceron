@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { money, num, type Calc, type ProjectData, type Settings, type ShopRow } from './shared.ts'
+import { money, num, proporcionPlano, type Calc, type ProjectData, type Settings, type ShopRow } from './shared.ts'
 import PlanCanvas from './PlanCanvas.vue'
 import PlantIcon from './PlantIcon.vue'
 
@@ -32,7 +32,7 @@ function onPrice(r: ShopRow, e: Event) {
       </p>
     </header>
 
-    <div class="doc-plan" :style="{ aspectRatio: `${data.w + 2.6} / ${data.h + 2.6}` }"><PlanCanvas :data="data" :settings="settings" readonly /></div>
+    <div class="doc-plan" :style="{ aspectRatio: proporcionPlano(data) }"><PlanCanvas :data="data" :settings="settings" readonly /></div>
     <p class="legend">
       <span v-for="r in calc.plantRows" :key="r.id"><b class="code">{{ r.code }}</b><PlantIcon v-if="r.def" :def="r.def" :size="22" />{{ r.n }} × {{ r.q }}</span>
     </p>

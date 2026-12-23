@@ -273,6 +273,10 @@ export const conPlantas = (k: ZoneKind) => k === 'bancal' || k === 'macetero' ||
 /** Bancal o macetero: tiene alto y se llena con sustrato. */
 export const esContenedor = (k: ZoneKind) => k === 'bancal' || k === 'macetero'
 
+/** Cuánto se agrandan o achican las medidas del plano según el terreno: ni gigantes en un huerto ni ilegibles en un parque. */
+export const escalaMedidas = (p: { w: number; h: number }) => Math.min(4, Math.max(0.4, Math.max(p.w, p.h) / 11))
+/** Proporción del plano en los documentos, con el margen para sus medidas. */
+export const proporcionPlano = (p: { w: number; h: number }) => `${p.w + 2.6 * escalaMedidas(p)} / ${p.h + 2.8 * escalaMedidas(p)}`
 export const areaZona = (z: Pick<Zone, 'w' | 'h' | 'redondo'>) => z.w * z.h * (z.redondo ? Math.PI / 4 : 1)
 export const altoZona = (z: Pick<Zone, 'k' | 'alto'>) => z.alto ?? ZK[z.k].alto ?? 0
 export function enZona(p: { x: number; y: number }, z: Zone) {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { estacionDe, estadoDe, mesDe, type Estado } from './calendario.ts'
-import { ZK, altoOf, altoZona, areaZona, conPlantas, enZona, esArbol, esContenedor, num, speciesCodes, uid, type Plant, type PlantDef, type ProjectData, type Settings, type Zone, type ZoneKind } from './shared.ts'
+import { ZK, altoOf, altoZona, escalaMedidas, areaZona, conPlantas, enZona, esArbol, esContenedor, num, speciesCodes, uid, type Plant, type PlantDef, type ProjectData, type Settings, type Zone, type ZoneKind } from './shared.ts'
 import { MARGEN, sprite, varianteDe } from './sprites.ts'
 import { LADO, textura, type Textura } from './texturas.ts'
 
@@ -46,8 +46,12 @@ const cat = computed(() => new Map(props.settings.plants.map((c) => [c.id, c])))
 const W = computed(() => props.data.w)
 const H = computed(() => props.data.h)
 
+/** Tamaño de las medidas y la escala, según el terreno: ni gigantes en un huerto ni ilegibles en un parque. */
+const u = computed(() => escalaMedidas(props.data))
+/** Metros que mide cada mitad de la barra de escala. */
+const tramo = computed(() => { const l = Math.max(W.value, H.value); return l < 3 ? 0.5 : l < 18 ? 1 : l < 40 ? 2 : 5 })
 const viewBox = computed(() =>
-  props.readonly ? `-1.3 -1.2 ${W.value + 2.6} ${H.value + 2.6}` : `${vb.x} ${vb.y} ${vb.w} ${vb.h}`,
+  props.readonly ? `${-1.3 * u.value} ${-1.2 * u.value} ${W.value + 2.6 * u.value} ${H.value + 2.8 * u.value}` : `${vb.x} ${vb.y} ${vb.w} ${vb.h}`,
 )
 
 // --- Lo que se dibuja ---------------------------------------------------------
@@ -82,7 +86,7 @@ function techo(z: Zone) {
 
 /** Metros por píxel de pantalla: los números y nombres se ven del mismo tamaño con cualquier zoom. */
 const pxW = ref(800)
-const mpp = computed(() => (props.readonly ? (W.value + 2.6) / 720 : vb.w / (pxW.value || 800)))
+const mpp = computed(() => (props.readonly ? (W.value + 2.6 * u.value) / 720 : vb.w / (pxW.value || 800)))
 interface Label { id: string; x: number; y: number; w: number; t: string }
 /** Alto de la letra de las etiquetas: se lee igual con cualquier zoom. */
 const fsL = computed(() => 11.5 * mpp.value)
@@ -169,11 +173,11 @@ function fit() {
   if (!el || props.readonly) return
   const Wp = el.clientWidth, Hp = el.clientHeight
   if (!Wp || !Hp) return
-  const m = 1.1
+  const m = 1.1 * u.value
   let w = W.value + m * 2, h = H.value + m * 2.3
   if (w / h > Wp / Hp) h = (w * Hp) / Wp
   else w = (h * Wp) / Hp
-  Object.assign(vb, { x: W.value / 2 - w / 2, y: H.value / 2 - h / 2 + 0.15, w, h })
+  Object.assign(vb, { x: W.value / 2 - w / 2, y: H.value / 2 - h / 2 + 0.15 * u.value, w, h })
   lastW = Wp
   pxW.value = Wp
   userView = false
@@ -503,16 +507,17 @@ function onUp(e: PointerEvent) {
       </g>
     </g>
 
-    <line x1="0" y1="-.35" :x2="W" y2="-.35" class="dl" />
-    <text class="dim" :x="W / 2" y="-.5" text-anchor="middle">{{ num(W) }} m</text>
-    <line x1="-.35" y1="0" x2="-.35" :y2="H" class="dl" />
-    <text class="dim" :transform="`translate(-.5 ${H / 2}) rotate(-90)`" text-anchor="middle">{{ num(H) }} m</text>
-    <g :transform="`translate(0 ${H + 0.45})`">
-      <rect width="1" height=".12" class="sb-dark" />
-      <rect x="1" width="1" height=".12" class="sb-light" />
+    <line x1="0" :y1="-.35 * u" :x2="W" :y2="-.35 * u" class="dl" />
+    <text class="dim" :transform="`translate(${W / 2} ${-0.5 * u}) scale(${u})`" text-anchor="middle">{{ num(W) }} m</text>
+    <line :x1="-.35 * u" y1="0" :x2="-.35 * u" :y2="H" class="dl" />
+    <text class="dim" :transform="`translate(${-0.5 * u} ${H / 2}) rotate(-90) scale(${u})`" text-anchor="middle">{{ num(H) }} m</text>
+    <g :transform="`translate(0 ${H + 0.45 * u}) scale(${u})`">
+      <rect :width="tramo / u" height=".12" class="sb-dark" />
+      <rect :x="tramo / u" :width="tramo / u" height=".12" class="sb-light" />
       <text class="dim small" y=".48">0</text>
-      <text class="dim small" x="1" y=".48" text-anchor="middle">1</text>
-      <text class="dim small" x="2" y=".48" text-anchor="middle">2 m</text>
+      <text class="dim small" :x="tramo / u" y=".48" text-anchor="middle">{{ num(tramo) }}</text>
+      <text class="dim small" :x="(tramo * 2) / u" y=".48" text-anchor="middle">{{ num(tramo * 2) }} m</text>
+      <text class="dim small" :x="(tramo * 2) / u + 0.4" y=".17">Escala</text>
     </g>
 
     <template v-if="!readonly && selZone">
