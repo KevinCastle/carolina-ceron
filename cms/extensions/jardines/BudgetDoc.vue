@@ -87,7 +87,7 @@ function onPrice(r: ShopRow, e: Event) {
           </tr>
         </tbody>
         <tfoot>
-          <tr class="tot"><td colspan="4">Total estimado de compras</td><td class="r">{{ money(calc.known) }}</td></tr>
+          <tr class="tot"><td colspan="4">Total estimado de compras</td><td class="r">{{ calc.known ? money(calc.known) : '—' }}</td></tr>
           <tr v-if="calc.missing" class="soft warn">
             <td colspan="5">{{ calc.missing }} {{ calc.missing === 1 ? 'ítem' : 'ítems' }} sin precio de referencia: el total real será mayor.</td>
           </tr>
@@ -139,5 +139,8 @@ tfoot td { border: 0; font-weight: 600; }
   .only-print { display: inline; }
   .doc-plan, .legend svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   tr { break-inside: avoid; }
+  /* El total va una sola vez, al final, y no al pie de cada página. */
+  tfoot { display: table-row-group; }
+  h2 { break-after: avoid; }
 }
 </style>

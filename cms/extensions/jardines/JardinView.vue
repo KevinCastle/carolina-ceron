@@ -2,16 +2,23 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
-  LUZ, RIEGO, STATUS, ZK, ZONE_KINDS, calc as calcProject, money, num, uid, warnings as projectWarnings, waText, xlsText,
-  type Luz, type Plant, type Project, type ProjectData, type ShopRow, type Status, type Zone, type ZoneKind,
+  GRUPOS, LUZ, STATUS, ZK, ZONE_KINDS, calc as calcProject, coincide, conPlantas, enZona, esContenedor, money, num, uid, warnings as projectWarnings, waText, xlsText,
+  type ClimaKey, type Luz, type Plant, type PlantDef, type Project, type ProjectData, type Riego, type ShopRow, type Status, type Zone, type ZoneKind,
 } from './shared.ts'
-import { api, ApiError } from 'atril-cms/admin'
+import { api, ApiError, session, toast, uploadImage } from './host.ts'
+import AnoView from './AnoView.vue'
 import BudgetDoc from './BudgetDoc.vue'
+import PautaDoc from './PautaDoc.vue'
 import PlanCanvas, { type Mode, type Sel } from './PlanCanvas.vue'
 import PlantIcon from './PlantIcon.vue'
+import PlantaFicha from './PlantaFicha.vue'
+import ZonaPanel from './ZonaPanel.vue'
+import { MESES, pautaTexto, tareasDe } from './calendario.ts'
+import { setNum } from './campos.ts'
+import { llenar } from './relleno.ts'
+import { spritesListos } from './sprites.ts'
+import { textura, type Textura } from './texturas.ts'
 import { garden, loadSettings, saveSettingsSoon } from './settings.ts'
-import { session, toast } from 'atril-cms/admin'
-import { uploadImage } from 'atril-cms/admin'
 
 const route = useRoute()
 const router = useRouter()
@@ -20,13 +27,22 @@ const projectId = String(route.params.id)
 const loading = ref(true)
 const data = reactive({}) as ProjectData
 const meta = reactive({ num: 1, status: 'borrador' as Status, version: 0 })
-const tab = ref<'plano' | 'presupuesto'>(route.query.vista === 'presupuesto' ? 'presupuesto' : 'plano')
+const TABS = { plano: 'Plano', ano: 'El año', presupuesto: 'Presupuesto', pauta: 'Cuidados' } as const
+type Tab = keyof typeof TABS
+const tab = ref<Tab>(Object.keys(TABS).includes(String(route.query.vista)) ? (route.query.vista as Tab) : 'plano')
+/** "Ver el año" desde el plano: abre la pestaña y parte andando. */
+const tocarAno = ref(false)
+function verAno() {
+  tocarAno.value = true
+  tab.value = 'ano'
+}
+watch(tab, (v) => { if (v !== 'ano') tocarAno.value = false })
 watch(tab, (v) => router.replace({ query: v === 'plano' ? {} : { vista: v } }))
 
 const settings = computed(() => garden.settings)
 const result = computed(() => calcProject(data, settings.value))
 const warns = computed(() => projectWarnings(data, settings.value))
-const warnIds = computed(() => new Set(warns.value.map((w) => w.id)))
+const warnIds = computed(() => new Set(warns.value.flatMap((w) => w.ids)))
 const cat = computed(() => new Map(settings.value.plants.map((c) => [c.id, c])))
 
 // --- Cargar y guardar solo ----------------------------------------------------
@@ -61,12 +77,14 @@ async function save() {
   if (saveState.value === 'saving' || saveState.value === 'conflict') return
   clearTimeout(saveTimer)
   saveState.value = 'saving'
-  const sentVersion = meta.version
+  // Se compara con lo enviado y no con la respuesta, que puede traer los campos en otro orden.
+  const foto = () => JSON.stringify([data, meta.status])
+  const enviado = foto()
   try {
-    const { project } = await api.put<{ project: Project }>(`/jardines/${projectId}`, { data, status: meta.status, version: sentVersion })
+    const { project } = await api.put<{ project: Project }>(`/jardines/${projectId}`, { data, status: meta.status, version: meta.version })
     meta.version = project.version
     // Si hubo cambios mientras se guardaba, se vuelve a guardar.
-    saveState.value = JSON.stringify(project.data) === JSON.stringify(data) ? 'saved' : 'dirty'
+    saveState.value = enviado === foto() ? 'saved' : 'dirty'
     if (saveState.value === 'dirty') saveTimer = setTimeout(save, 600)
   } catch (e) {
     if (e instanceof ApiError && e.body.conflict) {
@@ -118,7 +136,10 @@ function restore(from: string[], to: string[]) {
   const s = from.pop()
   if (!s) return
   to.push(JSON.stringify(data))
-  Object.assign(data, JSON.parse(s))
+  const era = JSON.parse(s)
+  // Lo que entonces no existía (el clima, la nota) también vuelve atrás.
+  for (const k of Object.keys(data)) if (!(k in era)) delete (data as unknown as Record<string, unknown>)[k]
+  Object.assign(data, era)
   if (sel.value && !selObj.value) sel.value = null
 }
 const undo = () => restore(hist.value, fut.value)
@@ -135,9 +156,11 @@ const canvas = ref<InstanceType<typeof PlanCanvas> | null>(null)
 const sel = ref<Sel>(null)
 const mode = ref<Mode>('select')
 const armed = ref<string | null>(null)
-const zoneKind = ref<ZoneKind>('macizo')
+const zoneKind = ref<ZoneKind>('bancal')
+const amplio = ref(false)
 const q = ref('')
 const luzF = ref<Luz | 'todas'>('todas')
+const grupo = ref('todas')
 const showNames = ref(localStorage.getItem('jardin-nombres') === '1')
 watch(showNames, (v) => localStorage.setItem('jardin-nombres', v ? '1' : '0'))
 
@@ -150,11 +173,16 @@ const selPlant = computed(() => (sel.value?.t === 'p' ? (selObj.value as Plant |
 const selZone = computed(() => (sel.value?.t === 'z' ? (selObj.value as Zone | null) : null))
 const selDef = computed(() => (selPlant.value ? cat.value.get(selPlant.value.c) ?? null : null))
 
-const palette = computed(() =>
-  settings.value.plants.filter(
-    (c) => (luzF.value === 'todas' || c.luz === luzF.value) && (!q.value || `${c.n} ${c.sci}`.toLowerCase().includes(q.value.toLowerCase())),
-  ),
-)
+const palette = computed(() => {
+  const g = GRUPOS.find((x) => x.id === grupo.value)
+  return settings.value.plants.filter(
+    (c) => (luzF.value === 'todas' || c.luz === luzF.value) && (grupo.value !== 'usadas' || result.value.counts[c.id]) && (!g || g.de(c)) && coincide(c, q.value),
+  )
+})
+const gruposVer = computed(() => [{ id: 'todas', n: 'Todas' }, ...(data.plants.length ? [{ id: 'usadas', n: 'En este plano' }] : []), ...GRUPOS])
+const TEX: Partial<Record<ZoneKind, Textura>> = { bancal: 'sustrato' }
+const muestra = (k: ZoneKind) =>
+  k === 'sombra' || k === 'macetero' ? { background: ZK[k].sw } : { backgroundImage: `url(${textura(TEX[k] ?? (k as Textura))})`, backgroundSize: '58px', boxShadow: k === 'bancal' ? 'inset 0 0 0 3px #b98650' : undefined }
 
 function arm(id: string) {
   if (mode.value === 'place' && armed.value === id) return done()
@@ -184,34 +212,72 @@ function onDraw(z: Zone) {
   sel.value = { t: 'z', id: z.id }
   mode.value = 'select'
 }
+/** Plantas que son de una zona: se mueven, duplican y borran con ella. */
+const plantasDe = (z: Zone) =>
+  conPlantas(z.k) ? data.plants.filter((p) => enZona(p, z) && (esContenedor(z.k) || !data.zones.some((o) => esContenedor(o.k) && enZona(p, o)))) : []
+const red = (v: number) => Math.round(v * 100) / 100
+
 function removeSel() {
   const s = sel.value
+  const z = selZone.value
   if (!s) return
   sel.value = null
   act(() => {
     if (s.t === 'p') data.plants = data.plants.filter((x) => x.id !== s.id)
-    else data.zones = data.zones.filter((x) => x.id !== s.id)
+    else {
+      // Un bancal se borra con lo que tiene plantado; un macizo deja sus plantas en el jardín.
+      const van = new Set(z && esContenedor(z.k) ? plantasDe(z).map((p) => p.id) : [])
+      data.plants = data.plants.filter((p) => !van.has(p.id))
+      data.zones = data.zones.filter((x) => x.id !== s.id)
+      if (van.size) toast(`Se borró con sus ${van.size} plantas. Puedes deshacerlo.`)
+    }
   })
 }
 function duplicateSel() {
-  const o = selObj.value
-  const s = sel.value
-  if (!o || !s) return
-  const step = s.t === 'p' ? 0.5 : 1
-  const copy = { ...o, id: uid(), x: Math.round((o.x + step) * 100) / 100, y: Math.round((o.y + step * 0.6) * 100) / 100 }
-  act(() => (s.t === 'p' ? data.plants.push(copy as Plant) : data.zones.push(copy as Zone)))
-  sel.value = { t: s.t, id: copy.id }
+  const p = selPlant.value, z = selZone.value
+  if (p) {
+    const copy = { ...p, id: uid(), x: red(p.x + 0.5), y: red(p.y + 0.3) }
+    act(() => data.plants.push(copy))
+    sel.value = { t: 'p', id: copy.id }
+  } else if (z) {
+    // La copia queda al lado, con las mismas plantas, donde haya lugar.
+    const der = z.x + z.w * 2 + 0.6 <= data.w || z.y + z.h * 2 + 0.6 > data.h
+    const dx = der ? z.w + 0.6 : 0, dy = der ? 0 : z.h + 0.6
+    const copy = { ...z, id: uid(), x: red(z.x + dx), y: red(z.y + dy) }
+    const ps = plantasDe(z).map((o) => ({ ...o, id: uid(), x: red(o.x + dx), y: red(o.y + dy) }))
+    act(() => {
+      data.zones.push(copy)
+      data.plants.push(...ps)
+    })
+    sel.value = { t: 'z', id: copy.id }
+  }
+}
+function llenarZona(items: { def: PlantDef; peso: number }[]) {
+  const z = selZone.value
+  if (!z) return
+  const nuevas = llenar(z, items, data, settings.value)
+  if (!nuevas.length) return toast('No queda espacio para más: saca algo o agranda la zona.', 'error')
+  act(() => data.plants.push(...nuevas))
+}
+function vaciarZona(id?: string) {
+  const z = selZone.value
+  if (!z) return
+  const van = new Set(plantasDe(z).filter((p) => !id || p.c === id).map((p) => p.id))
+  act(() => (data.plants = data.plants.filter((p) => !van.has(p.id))))
+}
+function formaZona(redondo: boolean) {
+  const z = selZone.value
+  if (z) act(() => { if (redondo) Object.assign(z, { redondo: true, h: z.w }); else delete z.redondo })
+}
+function medidaZona(w: number, h: number) {
+  const z = selZone.value
+  if (z) act(() => Object.assign(z, { w, h }))
+}
+/** Cambia todas las plantas de una especie por otra. */
+function cambiarTodas(de: string, a: string) {
+  act(() => data.plants.forEach((p) => { if (p.c === de) p.c = a }))
 }
 
-/** Lee un número de un campo; si viene vacío o raro deja el valor anterior. */
-function setNum(target: object, key: string, e: Event, opts: { min?: number; nullable?: boolean } = {}) {
-  const obj = target as Record<string, unknown>
-  const raw = (e.target as HTMLInputElement).value.trim()
-  const v = parseFloat(raw.replace(',', '.'))
-  if (!raw && opts.nullable) obj[key] = null
-  else if (!isNaN(v)) obj[key] = Math.max(opts.min ?? 0, v)
-  else (e.target as HTMLInputElement).value = String(obj[key] ?? '')
-}
 function setSize(key: 'w' | 'h', e: Event) {
   setNum(data, key, e, { min: 1 })
   nextTick(() => canvas.value?.fit())
@@ -245,6 +311,7 @@ function onKey(e: KeyboardEvent) {
     e.preventDefault()
     removeSel()
   } else if (e.key === 'Escape') {
+    if (mode.value === 'select' && !sel.value) amplio.value = false
     done()
     sel.value = null
   }
@@ -255,6 +322,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 // --- Presupuesto ---------------------------------------------------------------
 
 function onPrice(r: ShopRow, v: number | null) {
+  if (r.kind === 'pot') {
+    // El precio de un macetero es de ese tamaño y de este proyecto.
+    act(() => data.zones.forEach((z) => { if (r.zonas?.includes(z.id)) z.precio = v }))
+    return
+  }
   if (r.kind === 'plant') {
     const c = settings.value.plants.find((x) => x.id === r.id)
     if (c) c.precio = v
@@ -275,12 +347,29 @@ async function copy(text: string, msg: string) {
     toast('No se pudo copiar en este navegador.', 'error')
   }
 }
-function printPdf() {
+async function printPdf() {
+  await spritesListos()
   const prev = document.title
-  document.title = `Presupuesto ${String(meta.num).padStart(3, '0')} - ${data.cliente || 'jardín'}`
+  document.title = tab.value === 'pauta' ? `Cuidados del jardín - ${data.cliente || 'jardín'}` : `Presupuesto ${String(meta.num).padStart(3, '0')} - ${data.cliente || 'jardín'}`
   window.print()
   document.title = prev
 }
+
+// --- Pauta de cuidado ----------------------------------------------------------
+
+/** Lo que Caro corrige en la pauta queda en el catálogo, para los próximos clientes. */
+function setCui(c: PlantDef, texto: string) {
+  c.cui = texto
+  saveSettingsSoon()
+}
+function setRiego(r: Riego, i: number, texto: string) {
+  settings.value.riego[r][i] = texto
+  saveSettingsSoon()
+}
+const setClima = (k: ClimaKey) => act(() => (data.clima = k))
+const mesHoy = new Date().getMonth() + 1
+const tareasHoy = computed(() => tareasDe(data, settings.value, mesHoy))
+
 const siteName = computed(() => session.site?.name ?? '')
 </script>
 
@@ -293,8 +382,7 @@ const siteName = computed(() => session.site?.name ?? '')
         <h1>{{ data.cliente || 'Proyecto sin nombre' }} <span class="muted jd-num">N° {{ String(meta.num).padStart(3, '0') }}</span></h1>
       </div>
       <div class="jd-tabs" role="tablist">
-        <button role="tab" :aria-selected="tab === 'plano'" :class="{ on: tab === 'plano' }" @click="tab = 'plano'">Plano</button>
-        <button role="tab" :aria-selected="tab === 'presupuesto'" :class="{ on: tab === 'presupuesto' }" @click="tab = 'presupuesto'">Presupuesto</button>
+        <button v-for="(l, k) in TABS" :key="k" role="tab" :aria-selected="tab === k" :class="{ on: tab === k }" @click="tab = k">{{ l }}</button>
       </div>
       <div class="jd-meta">
         <select v-model="meta.status" aria-label="Estado del proyecto" class="jd-status">
@@ -305,18 +393,19 @@ const siteName = computed(() => session.site?.name ?? '')
     </header>
 
     <!-- ===================== Plano ===================== -->
-    <section v-if="tab === 'plano'" class="jd-plan">
+    <section v-if="tab === 'plano'" class="jd-plan" :class="{ amplio }">
       <aside class="jd-pal card">
         <p class="jd-lbl">Zonas</p>
         <div class="chips">
           <button v-for="k in ZONE_KINDS" :key="k" class="chip" :class="{ on: mode === 'zone' && zoneKind === k }" @click="pickZone(k)">
-            <i :style="{ background: ZK[k].sw }" />{{ ZK[k].l }}
+            <i :class="{ redondo: k === 'macetero' }" :style="muestra(k)" />{{ ZK[k].l }}
           </button>
         </div>
         <p class="jd-lbl">Plantas</p>
         <input v-model="q" type="search" placeholder="Buscar planta" autocomplete="off" />
-        <div class="chips" style="margin-top: 0.5rem">
-          <button v-for="(l, k) in { todas: 'Todas', ...LUZ }" :key="k" class="chip" :class="{ on: luzF === k }" @click="luzF = k as Luz | 'todas'">{{ l }}</button>
+        <div class="filtros">
+          <select v-model="grupo" aria-label="Grupo de plantas"><option v-for="g in gruposVer" :key="g.id" :value="g.id">{{ g.n }}</option></select>
+          <select v-model="luzF" aria-label="Luz"><option value="todas">Toda luz</option><option v-for="(l, k) in LUZ" :key="k" :value="k">{{ l }}</option></select>
         </div>
         <div class="plist">
           <button
@@ -326,8 +415,8 @@ const siteName = computed(() => session.site?.name ?? '')
             :class="{ on: mode === 'place' && armed === c.id }"
             @click="arm(c.id)"
           >
-            <PlantIcon :def="c" :size="32" />
-            <span class="pname"><b>{{ c.n }}</b><small>{{ LUZ[c.luz] }} · {{ num(c.d) }} m</small></span>
+            <PlantIcon :def="c" :size="38" />
+            <span class="pname"><b>{{ c.n }}</b><small>{{ LUZ[c.luz] }} · {{ num(c.d, 2) }} m</small></span>
             <span v-if="result.counts[c.id]" class="pcount"><b class="code">{{ result.codes.get(c.id) }}</b>× {{ result.counts[c.id] }}</span>
           </button>
           <p v-if="!palette.length" class="muted small">Ninguna planta coincide.</p>
@@ -346,8 +435,10 @@ const siteName = computed(() => session.site?.name ?? '')
             <button class="btn small" @click="duplicateSel">Duplicar</button>
             <button class="btn small danger" @click="removeSel">Borrar</button>
           </template>
+          <button class="btn small" @click="verAno"><svg viewBox="0 0 20 20" width="11" height="11" aria-hidden="true"><path d="M5 2.5v15l12-7.5z" fill="currentColor" /></svg> Ver el año</button>
           <button class="btn small" :class="{ on: showNames }" :aria-pressed="showNames" @click="showNames = !showNames">Nombres</button>
           <button class="btn small" @click="canvas?.fit()">Encuadrar</button>
+          <button class="btn small" :class="{ on: amplio }" :aria-pressed="amplio" @click="amplio = !amplio">{{ amplio ? 'Achicar' : 'Ampliar' }}</button>
         </div>
         <div class="jd-canvas">
           <PlanCanvas
@@ -367,7 +458,8 @@ const siteName = computed(() => session.site?.name ?? '')
           />
           <div v-if="mode !== 'select'" class="jd-hint">
             <span v-if="mode === 'place'">Toca el plano para plantar <b>{{ cat.get(armed!)?.n }}</b></span>
-            <span v-else>Arrastra para dibujar una zona de <b>{{ ZK[zoneKind].n.toLowerCase() }}</b></span>
+            <span v-else-if="zoneKind === 'macetero'">Toca donde va el <b>macetero</b></span>
+            <span v-else>Arrastra para dibujar: <b>{{ ZK[zoneKind].n.toLowerCase() }}</b></span>
             <button class="btn small" @click="done()">Listo</button>
           </div>
         </div>
@@ -375,18 +467,12 @@ const siteName = computed(() => session.site?.name ?? '')
 
       <aside class="jd-insp card" @focusin="onFieldFocus" @change="onFieldChange">
         <template v-if="selPlant && selDef">
-          <p class="jd-lbl">Planta seleccionada</p>
-          <h2 class="jd-h">{{ selDef.n }}</h2>
-          <p class="muted small"><i>{{ selDef.sci }}</i></p>
-          <dl class="kv">
-            <dt>Tamaño adulto</dt><dd>{{ num(selDef.d) }} m de diámetro</dd>
-            <dt>Luz</dt><dd>{{ LUZ[selDef.luz] }}</dd>
-            <dt>Riego</dt><dd>{{ RIEGO[selDef.riego] }}</dd>
-            <dt>Tiempo de plantación</dt><dd>{{ selDef.min }} min</dd>
-            <dt>Formato</dt><dd>{{ selDef.fmt }}</dd>
-          </dl>
-          <label class="field compact"><span class="label">Cambiar por</span>
+          <PlantaFicha :def="selDef" />
+          <label class="field compact" style="margin-top: 0.875rem"><span class="label">Cambiar esta por</span>
             <select v-model="selPlant.c"><option v-for="c in settings.plants" :key="c.id" :value="c.id">{{ c.n }}</option></select>
+          </label>
+          <label v-if="result.counts[selDef.id] > 1" class="field compact"><span class="label">Cambiar las {{ result.counts[selDef.id] }} por</span>
+            <select :value="selDef.id" @change.stop="cambiarTodas(selDef.id, ($event.target as HTMLSelectElement).value)"><option v-for="c in settings.plants" :key="c.id" :value="c.id">{{ c.n }}</option></select>
           </label>
           <div class="jd-row">
             <button class="btn small" @click="duplicateSel">Duplicar</button>
@@ -395,32 +481,20 @@ const siteName = computed(() => session.site?.name ?? '')
           </div>
         </template>
 
-        <template v-else-if="selZone">
-          <p class="jd-lbl">Zona seleccionada</p>
-          <h2 class="jd-h">{{ ZK[selZone.k].n }}</h2>
-          <p class="jd-big">{{ num(selZone.w * selZone.h) }} m²</p>
-          <label class="field compact"><span class="label">Tipo de zona</span>
-            <select v-model="selZone.k"><option v-for="k in ZONE_KINDS" :key="k" :value="k">{{ ZK[k].n }}</option></select>
-          </label>
-          <div class="two">
-            <label class="field compact"><span class="label">Ancho (m)</span><input type="number" step="any" inputmode="decimal" :value="selZone.w" @change="setNum(selZone, 'w', $event, { min: 0.5 })" /></label>
-            <label class="field compact"><span class="label">Largo (m)</span><input type="number" step="any" inputmode="decimal" :value="selZone.h" @change="setNum(selZone, 'h', $event, { min: 0.5 })" /></label>
-          </div>
-          <template v-if="ZK[selZone.k].mats.length">
-            <p class="jd-lbl">Materiales de esta zona</p>
-            <dl class="kv">
-              <template v-for="[m, f] in ZK[selZone.k].mats" :key="m">
-                <dt>{{ settings.mats[m].n }}</dt>
-                <dd>{{ num(selZone.w * selZone.h * f, 2) }} {{ settings.mats[m].u }}<template v-if="settings.mats[m].pack"> · {{ Math.ceil((selZone.w * selZone.h * f) / settings.mats[m].packSize) }} sacos</template></dd>
-              </template>
-            </dl>
-          </template>
-          <p v-else-if="selZone.k === 'sombra'" class="muted small">Marca dónde da sombra. Te aviso si una planta de sol queda aquí, o una de sombra queda fuera.</p>
-          <div class="jd-row">
-            <button class="btn small danger" @click="removeSel">Borrar zona</button>
-            <button class="btn small ghost" @click="sel = null">Cerrar</button>
-          </div>
-        </template>
+        <ZonaPanel
+          v-else-if="selZone"
+          :key="selZone.id"
+          :z="selZone"
+          :data="data"
+          :settings="settings"
+          @llenar="llenarZona"
+          @vaciar="vaciarZona"
+          @forma="formaZona"
+          @medida="medidaZona"
+          @borrar="removeSel"
+          @duplicar="duplicateSel"
+          @cerrar="sel = null"
+        />
 
         <template v-else>
           <p class="jd-lbl">Proyecto</p>
@@ -436,6 +510,11 @@ const siteName = computed(() => session.site?.name ?? '')
             <p class="muted small">≈ {{ num(result.hours) }} h · {{ result.nPlants }} plantas · {{ num(result.workArea) }} m² de zonas</p>
             <button class="as-link small" @click="tab = 'presupuesto'">Ver presupuesto →</button>
           </div>
+          <template v-if="tareasHoy.length">
+            <p class="jd-lbl">Este mes, {{ MESES[mesHoy - 1] }}</p>
+            <ul class="hoy"><li v-for="t in tareasHoy.slice(0, 3)" :key="t.t"><b>{{ t.t }}</b><template v-if="t.plantas.length">: {{ t.plantas.slice(0, 4).map((c) => c.n).join(', ') }}{{ t.plantas.length > 4 ? '…' : '' }}</template></li></ul>
+            <button class="as-link small" @click="tab = 'ano'">Ver todo el año →</button>
+          </template>
           <p class="jd-lbl">Avisos</p>
           <div v-if="warns.length" class="warns">
             <button v-for="(w, i) in warns" :key="i" @click="sel = { t: 'p', id: w.id }">{{ w.t }}</button>
@@ -459,7 +538,7 @@ const siteName = computed(() => session.site?.name ?? '')
     </section>
 
     <!-- ===================== Presupuesto ===================== -->
-    <section v-else class="jd-bud">
+    <section v-else-if="tab === 'presupuesto'" class="jd-bud">
       <BudgetDoc :data="data" :settings="settings" :calc="result" :num="meta.num" :site-name="siteName" @price="onPrice" />
       <aside class="jd-side no-print" @focusin="onFieldFocus" @change="onFieldChange">
         <div class="card side-card">
@@ -489,9 +568,9 @@ const siteName = computed(() => session.site?.name ?? '')
             <summary>Cómo se calcula la plantación</summary>
             <dl class="kv">
               <dt>Plantar {{ result.nPlants }} plantas</dt><dd>{{ result.minP }} min</dd>
-              <template v-for="(a, k) in result.areas" :key="k">
-                <template v-if="settings.zmin[k] > 0">
-                  <dt>{{ ZK[k].n }}: {{ num(a!) }} m² × {{ settings.zmin[k] }} min</dt><dd>{{ Math.round(a! * settings.zmin[k]) }} min</dd>
+              <template v-for="(m, k) in result.mins" :key="k">
+                <template v-if="m">
+                  <dt>{{ ZK[k].n }}: {{ settings.zmin[k] }} min por {{ k === 'macetero' ? 'unidad' : 'm²' }}</dt><dd>{{ Math.round(m) }} min</dd>
                 </template>
               </template>
               <dt><b>Total</b></dt><dd><b>{{ num(result.hours) }} h × {{ money(data.cobros.hora) }}</b></dd>
@@ -510,6 +589,30 @@ const siteName = computed(() => session.site?.name ?? '')
           <label class="switch"><input v-model="data.cobros.mant" type="checkbox" /><span class="switch-track" /><span class="label">Ofrecer mantención mensual</span></label>
           <label v-if="data.cobros.mant" class="field compact"><span class="label">Mantención por mes</span><input type="number" inputmode="numeric" :value="data.cobros.mantMonto" @change="setNum(data.cobros, 'mantMonto', $event)" /></label>
           <label class="field compact"><span class="label">Condiciones</span><textarea v-model="data.cobros.cond" rows="5" /></label>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ===================== El año ===================== -->
+    <AnoView v-if="tab === 'ano'" :data="data" :settings="settings" :tocar="tocarAno" @clima="setClima" />
+
+    <!-- ===================== Pauta de cuidado ===================== -->
+    <section v-if="tab === 'pauta'" class="jd-bud">
+      <PautaDoc :data="data" :settings="settings" :site-name="siteName" @cui="setCui" @riego="setRiego" />
+      <aside class="jd-side no-print" @focusin="onFieldFocus" @change="onFieldChange">
+        <div class="card side-card">
+          <h2>Enviar</h2>
+          <button class="btn primary" @click="printPdf">Descargar PDF</button>
+          <div class="jd-row"><button class="btn small" @click="copy(pautaTexto(data, settings, mesHoy), 'Copiado: pégalo en WhatsApp')">Copiar este mes para WhatsApp</button></div>
+          <p class="muted small">PDF: en la ventana de impresión elige «Guardar como PDF».</p>
+        </div>
+        <div class="card side-card">
+          <h2>Mensaje para el cliente</h2>
+          <label class="field compact"><span class="label">Aparece al inicio</span><textarea v-model="data.nota" rows="6" placeholder="Ej: Qué gusto haber hecho este huerto juntos. Los primeros dos meses son los más importantes…" /></label>
+        </div>
+        <div class="card side-card">
+          <h2>Corregir los textos</h2>
+          <p class="muted small">Toca el riego o los cuidados de una planta y escribe encima. El cambio queda en el catálogo y sirve para todos los clientes.</p>
         </div>
       </aside>
     </section>
@@ -532,16 +635,21 @@ const siteName = computed(() => session.site?.name ?? '')
 .jd-save.dirty, .jd-save.saving { color: var(--warn); }
 .jd-save.error, .jd-save.conflict { color: var(--danger); font-weight: 600; }
 
-.jd-plan { display: grid; grid-template-columns: 240px minmax(0, 1fr) 290px; gap: 0.75rem; height: max(540px, calc(100vh - 10rem)); }
+.jd-plan { display: grid; grid-template-columns: 236px minmax(0, 1fr) 296px; gap: 0.75rem; height: max(540px, calc(100vh - 10rem)); }
 .jd-pal, .jd-insp { overflow-y: auto; padding: 1rem; }
+.jd-plan.amplio { position: fixed; inset: 0; z-index: 40; height: auto; padding: 0.625rem; background: var(--bg); }
+.filtros { display: grid; grid-template-columns: 1.3fr 1fr; gap: 0.375rem; margin-top: 0.5rem; }
+.filtros select { min-height: 38px; padding: 0 0.5rem; font-size: 0.875rem; }
+.hoy { display: grid; gap: 0.25rem; margin: 0 0 0.25rem; padding-left: 1.1rem; font-size: 0.875rem; line-height: 1.4; }
 .jd-lbl { margin: 1rem 0 0.375rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 .jd-lbl:first-child { margin-top: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
-.chip { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 36px; padding: 0 0.75rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); font: inherit; font-size: 0.875rem; cursor: pointer; color: var(--ink); }
+.chip { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 34px; padding: 0 0.7rem 0 0.4rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); font: inherit; font-size: 0.875rem; cursor: pointer; color: var(--ink); }
 .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.chip i { width: 12px; height: 12px; border-radius: 3px; }
+.chip i { flex: none; width: 18px; height: 18px; border-radius: 5px; background-position: center; }
+.chip i.redondo { border-radius: 50%; box-shadow: inset 0 0 0 3px #c56a45, inset 0 0 0 9px #4b3527; }
 .plist { display: grid; gap: 2px; margin-top: 0.5rem; }
-.pitem { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 0.625rem; min-height: 50px; padding: 0.25rem 0.5rem; border: 1px solid transparent; border-radius: 10px; background: transparent; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.pitem { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 0.625rem; min-height: 50px; padding: 0.25rem 0.5rem; border: 1px solid transparent; border-radius: 10px; background: transparent; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
 .pitem:hover { background: var(--bg); }
 .pitem.on { background: var(--accent-soft); border-color: var(--accent); }
 .pname b { display: block; font-weight: 600; font-size: 0.95rem; line-height: 1.2; }
@@ -584,6 +692,8 @@ const siteName = computed(() => session.site?.name ?? '')
   .jd-stage { grid-column: 1; grid-row: 1 / 3; }
   .jd-pal { grid-column: 2; grid-row: 1; }
   .jd-insp { grid-column: 2; grid-row: 2; }
+  .jd-pal .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; }
+  .jd-pal .chip { min-height: 32px; padding: 0 0.25rem; gap: 0.3rem; border-radius: 9px; font-size: 0.8rem; }
 }
 @media (max-width: 900px) {
   .jd-plan { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: none; height: auto; }
@@ -594,6 +704,12 @@ const siteName = computed(() => session.site?.name ?? '')
   .jd-side { position: static; }
 }
 @media (max-width: 760px) {
+  .jd-tabs { order: 3; width: 100%; }
+  .jd-tabs button { flex: 1 1 auto; padding: 0 0.375rem; font-size: 0.92rem; white-space: nowrap; }
+  .jd-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .jd-tools .btn { flex: none; }
+  .jd-plan.amplio { overflow-y: auto; }
+  .jd-plan.amplio .jd-stage { top: 0; height: 68svh; }
   .jd-stage { top: 49px; height: 55svh; min-height: 330px; }
 }
 @media (max-width: 600px) {

@@ -1,13 +1,29 @@
+import { PLANTAS, PLANTAS_V1 } from './plantas.ts'
+
 // Planificador de jardines: tipos, valores por defecto y cálculos que comparten
 // el panel (plano, presupuesto) y el Worker (valores por defecto al crear).
 
 export type Luz = 'sol' | 'media' | 'sombra'
 export type Riego = 'bajo' | 'medio' | 'alto'
-export type Tipo = 'arbol' | 'arbusto' | 'perenne' | 'graminea' | 'cubresuelo' | 'helecho' | 'suculenta' | 'hortaliza'
+export const TIPOS = [
+  'hortaliza', 'aromatica', 'frutal', 'arbol', 'arbusto', 'perenne', 'anual', 'bulbo', 'trepadora', 'graminea', 'cubresuelo', 'helecho', 'suculenta',
+] as const
+export type Tipo = (typeof TIPOS)[number]
 /** Cómo se dibuja la planta en el plano. */
-export type Forma = 'arbol' | 'arbusto' | 'flor' | 'graminea' | 'helecho' | 'cubresuelo' | 'suculenta' | 'hortaliza'
-export type ZoneKind = 'pasto' | 'macizo' | 'gravilla' | 'corteza' | 'terraza' | 'sombra'
-export type MatKey = 'rollo' | 'tierra' | 'corteza' | 'gravilla' | 'malla'
+export const FORMAS = [
+  'arbol', 'conifera', 'palma', 'arbusto', 'trepadora', 'flor', 'margarita', 'rosal', 'pompon', 'espiga', 'bulbo', 'tulipan', 'acanto',
+  'graminea', 'helecho', 'cubresuelo', 'suculenta', 'agave', 'cactus',
+  'hortaliza', 'lechuga', 'col', 'acelga', 'raiz', 'zapallo', 'maiz', 'aliacea', 'mata', 'frutilla',
+] as const
+export type Forma = (typeof FORMAS)[number]
+export const ZONAS = ['pasto', 'macizo', 'bancal', 'macetero', 'gravilla', 'corteza', 'sendero', 'terraza', 'agua', 'casa', 'sombra'] as const
+export type ZoneKind = (typeof ZONAS)[number]
+export const MATERIALES = ['rollo', 'tierra', 'corteza', 'gravilla', 'malla', 'sustrato', 'tabla', 'tutor', 'pastelon'] as const
+export type MatKey = (typeof MATERIALES)[number]
+/** Meses "desde, hasta" (1 = enero), los dos incluidos. Puede cruzar el año: [11, 2]. */
+export type Rango = [number, number]
+export type Etapa = 'alm' | 'sie' | 'tra' | 'cos' | 'flo' | 'pod' | 'abo'
+export type Calendario = Partial<Record<Etapa, Rango>>
 export type Status = 'borrador' | 'enviado' | 'aprobado' | 'terminado'
 
 export interface PlantDef {
@@ -26,11 +42,42 @@ export interface PlantDef {
   col: string
   /** Dibujo en el plano; si falta, sale del tipo. */
   forma?: Forma
+  /** Altura adulta en metros: da el largo de la sombra y qué planta tapa a cuál. */
+  alto?: number
+  /** Color de las hojas, cuando "col" es el de la flor. */
+  hoja?: string
+  /** Color de la flor o del fruto, cuando "col" es el de las hojas. */
+  acento?: string
+  /** Color de la flor en frutales, donde "acento" es la fruta. */
+  flor?: string
+  /** Color de otoño y si pierde las hojas en invierno. */
+  otono?: string
+  cad?: boolean
+  cal?: Calendario
+  /** Profundidad mínima de tierra en macetero, en cm. */
+  prof?: number
+  /** Tutores que necesita cada planta. */
+  tutor?: number
+  /** Plantas que alcanzan con un envase (sobres de semillas). */
+  pack?: number
+  /** Familia botánica, para rotar cultivos. */
+  fam?: string
+  /** Una hortaliza dura una temporada y las demás se quedan, salvo que se diga lo contrario. */
+  perenne?: boolean
+  anual?: boolean
+  /** No aguanta heladas. */
+  hel?: boolean
+  nat?: boolean
+  tox?: boolean
+  /** Cuidados propios de la planta, una indicación por línea. */
+  cui?: string
+  /** Datos de partida que Caro todavía no revisa. */
+  rev?: boolean
 }
 
 export interface MatDef {
   n: string
-  u: 'm²' | 'm³'
+  u: 'm²' | 'm³' | 'm' | 'u'
   /** Cómo se vende ("saco 50 L") y cuánto trae, en la unidad de u. Vacío: se vende por unidad. */
   pack: string
   packSize: number
@@ -50,9 +97,27 @@ export interface Settings {
   /** Minutos de trabajo por m² de cada tipo de zona. */
   zmin: Record<ZoneKind, number>
   tarifas: Tarifas
+  /** Cada cuánto regar en verano, otoño, invierno y primavera. */
+  riego: Record<Riego, [string, string, string, string]>
+  /** Versión del catálogo inicial que ya se incorporó. */
+  catV?: number
 }
 
-export interface Zone { id: string; k: ZoneKind; x: number; y: number; w: number; h: number }
+export interface Zone {
+  id: string
+  k: ZoneKind
+  x: number
+  y: number
+  w: number
+  h: number
+  /** Alto del bancal o macetero, en metros. */
+  alto?: number
+  redondo?: boolean
+  /** Ya existe en el jardín: no suma materiales ni trabajo. */
+  listo?: boolean
+  /** Precio del macetero. */
+  precio?: number | null
+}
 export interface Plant { id: string; c: string; x: number; y: number }
 export interface Extra { t: string; m: number | null }
 
@@ -76,6 +141,9 @@ export interface ProjectData {
   zones: Zone[]
   plants: Plant[]
   cobros: Cobros
+  clima?: ClimaKey
+  /** Mensaje de Caro al inicio de la pauta de cuidado. */
+  nota?: string
 }
 
 export interface ProjectListItem {
@@ -105,29 +173,63 @@ export const STATUS: Record<Status, string> = {
 export const LUZ: Record<Luz, string> = { sol: 'Sol', media: 'Media sombra', sombra: 'Sombra' }
 export const RIEGO: Record<Riego, string> = { bajo: 'Riego bajo', medio: 'Riego medio', alto: 'Riego alto' }
 export const TIPO: Record<Tipo, string> = {
+  hortaliza: 'Hortaliza',
+  aromatica: 'Aromática',
+  frutal: 'Frutal',
   arbol: 'Árbol',
   arbusto: 'Arbusto',
   perenne: 'Perenne',
+  anual: 'De temporada',
+  bulbo: 'Bulbo',
+  trepadora: 'Trepadora',
   graminea: 'Gramínea',
   cubresuelo: 'Cubresuelo',
   helecho: 'Helecho',
   suculenta: 'Suculenta',
-  hortaliza: 'Hortaliza',
 }
 export const FORMA: Record<Forma, string> = {
-  arbol: 'Árbol',
-  arbusto: 'Arbusto',
-  flor: 'Con flores',
-  graminea: 'Gramínea',
-  helecho: 'Helecho',
-  cubresuelo: 'Cubresuelo',
-  suculenta: 'Suculenta',
-  hortaliza: 'Hortaliza',
+  arbol: 'Árbol', conifera: 'Conífera', palma: 'Palma', arbusto: 'Arbusto', trepadora: 'Trepadora',
+  flor: 'Con flores', margarita: 'Margaritas', rosal: 'Rosas', pompon: 'Pompones', espiga: 'Espigas',
+  bulbo: 'Varas con flor', tulipan: 'Bulbos', acanto: 'Hojas grandes', graminea: 'Gramínea', helecho: 'Helecho',
+  cubresuelo: 'Cubresuelo', suculenta: 'Roseta', agave: 'Agave', cactus: 'Cactus',
+  hortaliza: 'Con frutos', lechuga: 'Lechuga', col: 'Repollo', acelga: 'Hojas con tallo', raiz: 'De raíz',
+  zapallo: 'Zapallo', maiz: 'Choclo', aliacea: 'Cebolla', mata: 'Mata', frutilla: 'Frutilla',
 }
 const FORMA_DE_TIPO: Record<Tipo, Forma> = {
-  arbol: 'arbol', arbusto: 'arbusto', perenne: 'flor', graminea: 'graminea',
-  cubresuelo: 'cubresuelo', helecho: 'helecho', suculenta: 'suculenta', hortaliza: 'hortaliza',
+  arbol: 'arbol', arbusto: 'arbusto', perenne: 'flor', graminea: 'graminea', cubresuelo: 'cubresuelo', helecho: 'helecho',
+  suculenta: 'suculenta', hortaliza: 'hortaliza', aromatica: 'mata', frutal: 'arbol', anual: 'flor', bulbo: 'tulipan', trepadora: 'trepadora',
 }
+/** Lo que se come: va al huerto. Lo demás es ornamental. */
+export const esHuerto = (c: Pick<PlantDef, 'tipo'>) => c.tipo === 'hortaliza' || c.tipo === 'aromatica'
+export const esArbol = (c: Pick<PlantDef, 'tipo' | 'forma' | 'd'>) => c.tipo === 'arbol' || (c.tipo === 'frutal' && c.d >= 2)
+/** Grupos para encontrar plantas en la paleta y el catálogo. */
+const deTipo = (...t: Tipo[]) => (c: PlantDef) => t.includes(c.tipo)
+export const GRUPOS: { id: string; n: string; de: (c: PlantDef) => boolean }[] = [
+  { id: 'huerto', n: 'Huerto', de: esHuerto },
+  { id: 'frutales', n: 'Frutales', de: deTipo('frutal') },
+  { id: 'flores', n: 'Flores', de: deTipo('perenne', 'anual', 'bulbo') },
+  { id: 'arbustos', n: 'Arbustos', de: deTipo('arbusto', 'trepadora') },
+  { id: 'arboles', n: 'Árboles', de: deTipo('arbol') },
+  { id: 'verdes', n: 'Gramíneas y cubresuelos', de: deTipo('graminea', 'cubresuelo', 'helecho') },
+  { id: 'suculentas', n: 'Suculentas', de: deTipo('suculenta') },
+  { id: 'nativas', n: 'Nativas', de: (c) => !!c.nat },
+]
+const plano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+/** Busca por nombre común o científico, sin importar los tildes. */
+export const coincide = (c: PlantDef, q: string) => !q.trim() || plano(`${c.n} ${c.sci}`).includes(plano(q.trim()))
+const ALTO_DE_TIPO: Record<Tipo, number> = {
+  arbol: 6, frutal: 3, arbusto: 1, perenne: 0.6, anual: 0.3, bulbo: 0.4, trepadora: 2, graminea: 0.6,
+  cubresuelo: 0.1, helecho: 0.6, suculenta: 0.4, hortaliza: 0.4, aromatica: 0.4,
+}
+export const altoOf = (c: Pick<PlantDef, 'tipo' | 'alto'>) => c.alto ?? ALTO_DE_TIPO[c.tipo] ?? 0.5
+
+/** Última helada promedio según la Dirección Meteorológica de Chile. */
+export const CLIMAS = {
+  urbano: { n: 'Santiago urbano', helada: [8, 11], est: 'Quinta Normal, 1961–2025' },
+  abierto: { n: 'Periferia o zona abierta', helada: [9, 4], est: 'Pudahuel, 1970–2025' },
+  costa: { n: 'Costa', helada: [8, 8], est: 'Santo Domingo, 1991–2025' },
+} as const satisfies Record<string, { n: string; helada: readonly [number, number]; est: string }>
+export type ClimaKey = keyof typeof CLIMAS
 export const formaOf = (c: Pick<PlantDef, 'tipo' | 'forma'>): Forma => c.forma ?? FORMA_DE_TIPO[c.tipo] ?? 'arbusto'
 
 /** Número de cada especie en el plano, por orden de aparición: el que va en la leyenda. */
@@ -145,53 +247,85 @@ export interface ZoneDef {
   mats: [MatKey, number][]
   sw: string
   overlay?: boolean
+  /** Alto por defecto de lo que se llena con tierra. */
+  alto?: number
+  /** Orden en que se dibuja: lo construido va sobre el suelo. */
+  capa: number
 }
 export const ZK: Record<ZoneKind, ZoneDef> = {
-  pasto: { n: 'Pasto', l: 'Pasto', mats: [['rollo', 1.05]], sw: '#a7c785' },
-  macizo: { n: 'Macizo', l: 'Macizo', mats: [['tierra', 0.1], ['corteza', 0.05]], sw: '#6e5440' },
-  gravilla: { n: 'Gravilla', l: 'Gravilla', mats: [['gravilla', 0.05], ['malla', 1.1]], sw: '#dcd8cc' },
-  corteza: { n: 'Corteza', l: 'Corteza', mats: [['corteza', 0.05], ['malla', 1.1]], sw: '#93603f' },
-  terraza: { n: 'Terraza o existente', l: 'Terraza', mats: [], sw: '#d3c8ae' },
-  sombra: { n: 'Sombra', l: 'Sombra', mats: [], sw: '#9aa7b4', overlay: true },
+  pasto: { n: 'Pasto', l: 'Pasto', mats: [['rollo', 1.05]], sw: '#8fbf63', capa: 0 },
+  macizo: { n: 'Macizo', l: 'Macizo', mats: [['tierra', 0.1], ['corteza', 0.05]], sw: '#6e5440', capa: 1 },
+  bancal: { n: 'Bancal', l: 'Bancal', mats: [], sw: '#b5814e', alto: 0.3, capa: 3 },
+  macetero: { n: 'Macetero', l: 'Macetero', mats: [], sw: '#c56a45', alto: 0.4, capa: 4 },
+  gravilla: { n: 'Gravilla', l: 'Gravilla', mats: [['gravilla', 0.05], ['malla', 1.1]], sw: '#d3cdbf', capa: 0 },
+  corteza: { n: 'Corteza', l: 'Corteza', mats: [['corteza', 0.05], ['malla', 1.1]], sw: '#93603f', capa: 0 },
+  sendero: { n: 'Sendero de pastelones', l: 'Sendero', mats: [['pastelon', 1.05]], sw: '#bdb6a8', capa: 2 },
+  terraza: { n: 'Terraza o existente', l: 'Terraza', mats: [], sw: '#b98f63', capa: 2 },
+  agua: { n: 'Agua o piscina', l: 'Agua', mats: [], sw: '#5fb0c4', capa: 2 },
+  casa: { n: 'Casa o construcción', l: 'Casa', mats: [], sw: '#a9563c', capa: 5 },
+  sombra: { n: 'Sombra', l: 'Sombra', mats: [], sw: '#7f8ea0', overlay: true, capa: 9 },
 }
 export const ZONE_KINDS = Object.keys(ZK) as ZoneKind[]
+/** Zonas que dan trabajo: las demás solo muestran lo que ya hay. */
+export const ZONAS_TRABAJO = ZONE_KINDS.filter((k) => !['terraza', 'agua', 'casa', 'sombra'].includes(k))
+/** Zonas que se mueven con sus plantas adentro. */
+export const conPlantas = (k: ZoneKind) => k === 'bancal' || k === 'macetero' || k === 'macizo'
+/** Bancal o macetero: tiene alto y se llena con sustrato. */
+export const esContenedor = (k: ZoneKind) => k === 'bancal' || k === 'macetero'
 
-const P = (
-  id: string, n: string, sci: string, d: number, luz: Luz, riego: Riego, tipo: Tipo,
-  min: number, fmt: string, precio: number | null, col: string, forma?: Forma,
-): PlantDef => ({ id, n, sci, d, luz, riego, tipo, min, fmt, precio, col, ...(forma ? { forma } : {}) })
+export const areaZona = (z: Pick<Zone, 'w' | 'h' | 'redondo'>) => z.w * z.h * (z.redondo ? Math.PI / 4 : 1)
+export const altoZona = (z: Pick<Zone, 'k' | 'alto'>) => z.alto ?? ZK[z.k].alto ?? 0
+export function enZona(p: { x: number; y: number }, z: Zone) {
+  if (z.redondo) return Math.hypot((p.x - z.x - z.w / 2) / (z.w / 2), (p.y - z.y - z.h / 2) / (z.h / 2)) <= 1
+  return p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h
+}
+/** Alto útil de una tabla de 1×6″ cepillada, en metros. */
+const TABLA = 0.14
+export function matsZona(z: Zone): [MatKey, number][] {
+  if (z.listo) return []
+  const a = areaZona(z)
+  if (z.k === 'bancal') return [['sustrato', a * altoZona(z)], ['tabla', 2 * (z.w + z.h) * Math.max(1, Math.round(altoZona(z) / TABLA))]]
+  if (z.k === 'macetero') return [['sustrato', a * altoZona(z)]]
+  return ZK[z.k].mats.map(([m, f]) => [m, a * f])
+}
 
-/** Punto de partida: plantas comunes en jardines de Chile. Caro las ajusta en el catálogo. */
+export const CATALOGO_V = 2
+/**
+ * Suma al catálogo guardado lo que se agregó después: plantas nuevas y datos que antes no existían
+ * (calendario, altura…). Lo que Caro ya escribió o quitó se respeta.
+ */
+export function actualizarCatalogo(plants: PlantDef[], version = 1): PlantDef[] {
+  if (version >= CATALOGO_V) return plants
+  const base = new Map(PLANTAS.map((p) => [p.id, p]))
+  const ids = new Set(plants.map((p) => p.id))
+  return [
+    ...plants.map((p) => (PLANTAS_V1.has(p.id) && base.has(p.id) ? { ...base.get(p.id)!, ...p } : p)),
+    ...PLANTAS.filter((p) => !ids.has(p.id) && !PLANTAS_V1.has(p.id)),
+  ]
+}
+
+/** Punto de partida: Caro lo ajusta en el catálogo. */
 export function defaultSettings(): Settings {
   return {
-    plants: [
-      P('lav', 'Lavanda', 'Lavandula angustifolia', 0.8, 'sol', 'bajo', 'arbusto', 15, 'Bolsa 3 L', null, '#8d7bc0', 'flor'),
-      P('rom', 'Romero', 'Salvia rosmarinus', 1, 'sol', 'bajo', 'arbusto', 15, 'Bolsa 3 L', null, '#5f8a6a'),
-      P('aga', 'Agapanto', 'Agapanthus africanus', 0.6, 'media', 'medio', 'perenne', 10, 'Bolsa 3 L', null, '#5d78c9'),
-      P('sal', 'Salvia azul', 'Salvia leucantha', 1, 'sol', 'bajo', 'arbusto', 15, 'Bolsa 3 L', null, '#7a5aa6', 'flor'),
-      P('gau', 'Gaura', 'Gaura lindheimeri', 0.7, 'sol', 'bajo', 'perenne', 10, 'Bolsa 3 L', null, '#d9b8cf'),
-      P('fes', 'Festuca azul', 'Festuca glauca', 0.3, 'sol', 'bajo', 'graminea', 8, 'Bolsa 1 L', null, '#8fb3b0'),
-      P('sti', 'Pelo de ángel', 'Stipa tenuissima', 0.5, 'sol', 'bajo', 'graminea', 8, 'Bolsa 1 L', null, '#d4c47f'),
-      P('hor', 'Hortensia', 'Hydrangea macrophylla', 1.2, 'media', 'alto', 'arbusto', 20, 'Bolsa 5 L', null, '#6f8fd6', 'flor'),
-      P('hel', 'Costilla de vaca', 'Blechnum chilense', 0.8, 'sombra', 'alto', 'helecho', 15, 'Bolsa 3 L', null, '#3f7d45'),
-      P('chi', 'Chilco', 'Fuchsia magellanica', 1.2, 'media', 'medio', 'arbusto', 20, 'Bolsa 5 L', null, '#b8323f', 'flor'),
-      P('pit', 'Pitosporo', 'Pittosporum tobira', 1.5, 'sol', 'medio', 'arbusto', 25, 'Bolsa 10 L', null, '#2f5e3a'),
-      P('lan', 'Lantana', 'Lantana camara', 1, 'sol', 'bajo', 'arbusto', 15, 'Bolsa 3 L', null, '#e0a03a', 'flor'),
-      P('tom', 'Tomillo', 'Thymus vulgaris', 0.3, 'sol', 'bajo', 'cubresuelo', 5, 'Bolsa 1 L', null, '#9a8fb8'),
-      P('aeo', 'Aeonium', 'Aeonium arboreum', 0.5, 'sol', 'bajo', 'suculenta', 8, 'Maceta 14 cm', null, '#6e8f3e'),
-      P('tmt', 'Tomate', 'Solanum lycopersicum', 0.6, 'sol', 'alto', 'hortaliza', 10, 'Almácigo', null, '#d4432f'),
-      P('dic', 'Dichondra', 'Dichondra repens', 0.4, 'media', 'medio', 'cubresuelo', 5, 'Bandeja', null, '#7fae5c'),
-      P('oli', 'Olivo', 'Olea europaea', 3.5, 'sol', 'bajo', 'arbol', 60, 'Maceta 25 L', null, '#8a9a6b'),
-      P('qui', 'Quillay', 'Quillaja saponaria', 4, 'sol', 'bajo', 'arbol', 60, 'Bolsa 25 L', null, '#4c6b3c'),
-    ],
+    plants: PLANTAS.map((p) => ({ ...p })),
+    catV: CATALOGO_V,
     mats: {
       rollo: { n: 'Pasto en rollo', u: 'm²', pack: '', packSize: 1, precio: null },
       tierra: { n: 'Tierra de hoja', u: 'm³', pack: 'saco 50 L', packSize: 0.05, precio: null },
       corteza: { n: 'Corteza de pino', u: 'm³', pack: 'saco 50 L', packSize: 0.05, precio: null },
       gravilla: { n: 'Gravilla', u: 'm³', pack: 'saco 25 kg', packSize: 0.0156, precio: null },
       malla: { n: 'Malla antimaleza', u: 'm²', pack: '', packSize: 1, precio: null },
+      sustrato: { n: 'Sustrato para huerto', u: 'm³', pack: 'saco 50 L', packSize: 0.05, precio: null },
+      tabla: { n: 'Tabla de pino 1×6″', u: 'm', pack: 'tabla 3,2 m', packSize: 3.2, precio: null },
+      tutor: { n: 'Tutor o coligüe', u: 'u', pack: '', packSize: 1, precio: null },
+      pastelon: { n: 'Pastelones', u: 'm²', pack: '', packSize: 1, precio: null },
     },
-    zmin: { pasto: 6, macizo: 10, gravilla: 6, corteza: 4, terraza: 0, sombra: 0 },
+    zmin: { pasto: 6, macizo: 10, bancal: 45, macetero: 30, gravilla: 6, corteza: 4, sendero: 25, terraza: 0, agua: 0, casa: 0, sombra: 0 },
+    riego: {
+      bajo: ['1 vez por semana', 'cada 2 semanas', 'solo si no llueve en un mes', 'cada 10 días'],
+      medio: ['2 a 3 veces por semana', '1 vez por semana', 'solo si no llueve en 2 semanas', '1 a 2 veces por semana'],
+      alto: ['día por medio, o a diario con mucho calor', '2 veces por semana', '1 vez por semana si no llueve', '2 a 3 veces por semana'],
+    },
     // El valor hora parte de la primera visita: 2 h de diseño por $25.000.
     tarifas: {
       hora: 12500,
@@ -226,14 +360,16 @@ export const uid = () => Math.random().toString(36).slice(2, 9)
 
 export interface ShopRow {
   id: string
-  kind: 'plant' | 'mat'
+  kind: 'plant' | 'mat' | 'pot'
   n: string
   sci?: string
   col?: string
   /** Número de la especie en el plano y la leyenda. */
   code?: number
   def?: PlantDef
-  /** Cantidad de plantas, o m²/m³ de material. */
+  /** Maceteros de esta medida. */
+  zonas?: string[]
+  /** Cantidad de plantas, o m²/m³/m de material. */
   q: number
   u?: string
   pres: string
@@ -246,21 +382,28 @@ export interface WorkRow { t: string; d: string; m: number }
 export function calc(p: ProjectData, s: Settings) {
   const cat = new Map(s.plants.map((c) => [c.id, c]))
   const counts: Record<string, number> = {}
+  const need: Partial<Record<MatKey, number>> = {}
   let minP = 0
   for (const pl of p.plants) {
     const c = cat.get(pl.c)
     if (!c) continue
     counts[pl.c] = (counts[pl.c] || 0) + 1
     minP += +c.min || 0
+    if (c.tutor) need.tutor = (need.tutor || 0) + c.tutor
   }
+  /** Superficie de cada tipo de zona, y minutos de trabajo que suma. */
   const areas: Partial<Record<ZoneKind, number>> = {}
-  for (const z of p.zones) areas[z.k] = (areas[z.k] || 0) + z.w * z.h
+  const mins: Partial<Record<ZoneKind, number>> = {}
   let minZ = 0
-  const need: Partial<Record<MatKey, number>> = {}
-  for (const k of Object.keys(areas) as ZoneKind[]) {
-    const a = areas[k]!
-    minZ += a * (+s.zmin[k] || 0)
-    for (const [m, f] of ZK[k].mats) need[m] = (need[m] || 0) + a * f
+  for (const z of p.zones) {
+    const a = areaZona(z)
+    areas[z.k] = (areas[z.k] || 0) + a
+    if (z.listo) continue
+    // Un macetero toma lo mismo sea grande o chico; lo demás va por superficie.
+    const m = (z.k === 'macetero' ? 1 : a) * (+s.zmin[z.k] || 0)
+    mins[z.k] = (mins[z.k] || 0) + m
+    minZ += m
+    for (const [k, q] of matsZona(z)) need[k] = (need[k] || 0) + q
   }
   const co = p.cobros
   const hours = Math.ceil(((minP + minZ) / 60) * 2) / 2
@@ -272,15 +415,31 @@ export function calc(p: ProjectData, s: Settings) {
     .map((id) => {
       const c = cat.get(id)!
       const q = counts[id]
-      return { id, kind: 'plant' as const, code: codes.get(id), def: c, n: c.n, sci: c.sci, col: c.col, q, pres: c.fmt, packs: q, precio: c.precio, sub: c.precio != null ? c.precio * q : null }
+      const packs = Math.ceil(q / (c.pack || 1))
+      return { id, kind: 'plant' as const, code: codes.get(id), def: c, n: c.n, sci: c.sci, col: c.col, q, pres: c.pack ? `${packs} × ${c.fmt.toLowerCase()}` : c.fmt, packs, precio: c.precio, sub: c.precio != null ? c.precio * packs : null }
     })
     .sort((a, b) => (a.code ?? 0) - (b.code ?? 0))
-  const matRows: ShopRow[] = (Object.keys(need) as MatKey[]).map((m) => {
+  const pots = new Map<string, Zone[]>()
+  for (const z of p.zones) {
+    if (z.k !== 'macetero' || z.listo) continue
+    const key = [z.w, z.h, altoZona(z), z.redondo ? 1 : 0].join('|')
+    pots.set(key, [...(pots.get(key) ?? []), z])
+  }
+  const cm = (v: number) => num(v * 100, 0)
+  const potRows: ShopRow[] = [...pots.entries()].map(([key, zs]) => {
+    const z = zs[0]
+    const med = z.redondo && z.w === z.h ? `${cm(z.w)} cm de diámetro` : `${cm(z.w)} × ${cm(z.h)} cm`
+    const precio = zs.find((o) => o.precio != null)?.precio ?? null
+    return { id: key, kind: 'pot' as const, n: 'Macetero', zonas: zs.map((o) => o.id), q: zs.length, pres: `${med}, ${cm(altoZona(z))} cm de alto`, packs: zs.length, precio, sub: precio != null ? precio * zs.length : null }
+  })
+  const matRows: ShopRow[] = MATERIALES.filter((m) => need[m]).map((m) => {
     const d = s.mats[m]
     const q = need[m]!
-    const packs = d.pack ? Math.ceil(q / d.packSize) : Math.ceil(q)
-    return { id: m, kind: 'mat' as const, n: d.n, q, u: d.u, pres: d.pack ? `${packs} × ${d.pack}` : `${packs} ${d.u}`, packs, precio: d.precio, sub: d.precio != null ? d.precio * packs : null }
+    // El redondeo evita que 0,30000001 m³ sume un saco de más.
+    const packs = Math.ceil(+(d.pack ? q / d.packSize : q).toFixed(3))
+    return { id: m as string, kind: 'mat' as const, n: d.n, q, u: d.u === 'u' ? undefined : d.u, pres: d.pack ? `${packs} × ${d.pack}` : d.u === 'u' ? 'Unidad' : `${packs} ${d.u}`, packs, precio: d.precio, sub: d.precio != null ? d.precio * packs : null }
   })
+  matRows.unshift(...potRows)
   const shop = [...plantRows, ...matRows]
   const known = shop.reduce((a, r) => a + (r.sub ?? 0), 0)
   const missing = shop.filter((r) => r.sub == null).length
@@ -293,35 +452,58 @@ export function calc(p: ProjectData, s: Settings) {
   for (const x of co.extras) if (x.t || x.m) work.push({ t: x.t || 'Otro', d: '', m: +(x.m ?? 0) || 0 })
   const subtotal = work.reduce((a, w) => a + w.m, 0)
   const abono = co.visitaPagada ? co.visita : 0
-  const workArea = (Object.keys(areas) as ZoneKind[]).filter((k) => !ZK[k].overlay && k !== 'terraza').reduce((a, k) => a + areas[k]!, 0)
-  return { codes, counts, minP, minZ, hours, auto, lab, areas, workArea, plantRows, matRows, known, missing, work, subtotal, abono, total: subtotal - abono, nPlants: p.plants.length }
+  const workArea = (Object.keys(areas) as ZoneKind[]).filter((k) => ZONAS_TRABAJO.includes(k)).reduce((a, k) => a + areas[k]!, 0)
+  return { codes, counts, minP, minZ, hours, auto, lab, areas, mins, workArea, plantRows, matRows, known, missing, work, subtotal, abono, total: subtotal - abono, nPlants: p.plants.length }
 }
 export type Calc = ReturnType<typeof calc>
 
-export interface Warning { id: string; t: string }
+export interface Warning { id: string; ids: string[]; t: string }
 
 export function warnings(p: ProjectData, s: Settings): Warning[] {
   const cat = new Map(s.plants.map((c) => [c.id, c]))
   const out: Warning[] = []
+  /** Un aviso por especie y problema, con todas las plantas afectadas. */
+  const por = new Map<string, { c: PlantDef; ids: string[]; t: (n: string) => string }>()
+  const avisa = (pl: Plant, c: PlantDef, clave: string, t: (n: string) => string) => {
+    const k = c.id + clave
+    if (!por.has(k)) por.set(k, { c, ids: [], t })
+    por.get(k)!.ids.push(pl.id)
+  }
   const shade = p.zones.filter((z) => z.k === 'sombra')
-  const terr = p.zones.filter((z) => z.k === 'terraza')
-  const inZ = (pl: Plant, z: Zone) => pl.x >= z.x && pl.x <= z.x + z.w && pl.y >= z.y && pl.y <= z.y + z.h
+  const cont = p.zones.filter((z) => esContenedor(z.k))
+  const duro = p.zones.filter((z) => z.k === 'terraza' || z.k === 'agua' || z.k === 'casa')
   for (const pl of p.plants) {
     const c = cat.get(pl.c)
     if (!c) continue
-    const sh = shade.some((z) => inZ(pl, z))
-    if (c.luz === 'sol' && sh) out.push({ id: pl.id, t: `${c.n} necesita sol y quedó en la zona de sombra.` })
-    if (c.luz === 'sombra' && !sh) out.push({ id: pl.id, t: `${c.n} es de sombra y quedó a pleno sol.` })
-    if (c.tipo !== 'arbol' && terr.some((z) => inZ(pl, z))) out.push({ id: pl.id, t: `${c.n} quedó sobre la terraza.` })
-    if (pl.x < 0 || pl.y < 0 || pl.x > p.w || pl.y > p.h) out.push({ id: pl.id, t: `${c.n} quedó fuera del jardín.` })
+    const sh = shade.some((z) => enZona(pl, z))
+    const en = cont.find((z) => enZona(pl, z))
+    if (c.luz === 'sol' && sh) avisa(pl, c, 'sol', (n) => `${n}: necesita sol y quedó en la zona de sombra.`)
+    if (c.luz === 'sombra' && !sh) avisa(pl, c, 'sombra', (n) => `${n}: es de sombra y quedó a pleno sol.`)
+    const sobre = !en && duro.find((z) => enZona(pl, z))
+    if (sobre && !(sobre.k === 'terraza' && esArbol(c))) avisa(pl, c, sobre.k, (n) => `${n}: quedó sobre ${{ terraza: 'la terraza', agua: 'el agua', casa: 'la casa' }[sobre.k as 'terraza' | 'agua' | 'casa']}.`)
+    if (en?.k === 'macetero' && c.prof && Math.round(altoZona(en) * 100) < c.prof) avisa(pl, c, 'prof' + altoZona(en), (n) => `${n}: pide al menos ${c.prof} cm de tierra y su macetero tiene ${num(altoZona(en) * 100, 0)}.`)
+    if (pl.x < 0 || pl.y < 0 || pl.x > p.w || pl.y > p.h) avisa(pl, c, 'fuera', (n) => `${n}: quedó fuera del jardín.`)
   }
+  for (const { c, ids, t } of por.values()) out.push({ id: ids[0], ids, t: t(ids.length > 1 ? `${c.n} (${ids.length})` : c.n) })
+  // Riegos muy distintos en la misma tierra: un aviso por zona.
+  for (const z of p.zones) {
+    if (!conPlantas(z.k)) continue
+    const dentro = p.plants.filter((pl) => cat.has(pl.c) && enZona(pl, z) && (esContenedor(z.k) || !cont.some((o) => enZona(pl, o))))
+    const poco = dentro.find((pl) => cat.get(pl.c)!.riego === 'bajo'), mucho = dentro.find((pl) => cat.get(pl.c)!.riego === 'alto')
+    if (poco && mucho) out.push({ id: poco.id, ids: [poco.id], t: `${cat.get(poco.c)!.n} pide poca agua y ${cat.get(mucho.c)!.n} pide mucha: comparten ${z.k}.` })
+  }
+  const vistos = new Set<string>()
   for (let i = 0; i < p.plants.length; i++)
     for (let j = i + 1; j < p.plants.length; j++) {
       const a = p.plants[i], b = p.plants[j]
       const ca = cat.get(a.c), cb = cat.get(b.c)
-      if (!ca || !cb || (ca.tipo === 'arbol') !== (cb.tipo === 'arbol')) continue
-      if (Math.hypot(a.x - b.x, a.y - b.y) < ((ca.d + cb.d) / 2) * 0.6)
-        out.push({ id: b.id, t: `${ca.n} y ${cb.n} están muy juntas: al crecer se taparán.` })
+      if (!ca || !cb || esArbol(ca) !== esArbol(cb)) continue
+      if (Math.hypot(a.x - b.x, a.y - b.y) >= ((ca.d + cb.d) / 2) * 0.6) continue
+      // Con un aviso por par de especies basta: en un bancal lleno serían decenas iguales.
+      const key = [a.c, b.c].sort().join('|')
+      if (vistos.has(key)) continue
+      vistos.add(key)
+      out.push({ id: b.id, ids: [a.id, b.id], t: ca === cb ? `Hay ${ca.n} muy juntas: al crecer se taparán.` : `${ca.n} y ${cb.n} están muy juntas: al crecer se taparán.` })
     }
   return out
 }
@@ -338,7 +520,7 @@ export function waText(p: ProjectData, c: Calc): string {
   if (c.plantRows.length || c.matRows.length) {
     t += `\n*Lista de compras* (la compras tú)\n`
     for (const r of c.plantRows) t += `• ${r.q} ${r.n} (${r.pres})\n`
-    for (const r of c.matRows) t += `• ${r.n}: ${r.pres}\n`
+    for (const r of c.matRows) t += r.u ? `• ${r.n}: ${r.pres}\n` : `• ${r.q} ${r.n}${r.kind === 'pot' ? ` (${r.pres})` : ''}\n`
     if (c.known) t += `Estimado: ${money(c.known)}${c.missing ? ' + ítems sin precio' : ''}\n`
   }
   return t

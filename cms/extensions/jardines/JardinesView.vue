@@ -2,8 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { STATUS, type Project, type ProjectListItem, type Status } from './shared.ts'
-import { api, ApiError } from 'atril-cms/admin'
-import { timeAgo, toast } from 'atril-cms/admin'
+import { api, ApiError, timeAgo, toast } from './host.ts'
 
 const router = useRouter()
 const items = ref<ProjectListItem[]>([])

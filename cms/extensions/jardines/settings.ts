@@ -1,7 +1,6 @@
 import { reactive } from 'vue'
 import { defaultSettings, type Settings } from './shared.ts'
-import { api, ApiError } from 'atril-cms/admin'
-import { toast } from 'atril-cms/admin'
+import { api, ApiError, toast } from './host.ts'
 
 /** Catálogo y tarifas: se cargan una vez y se comparten entre el editor y el catálogo. */
 export const garden = reactive<{ settings: Settings; loaded: boolean; saving: boolean }>({
