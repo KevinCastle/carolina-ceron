@@ -491,8 +491,23 @@ function onUp(e: PointerEvent) {
       <circle v-if="!readonly && warnIds.has(p.id)" :r="p.r + 0.06" class="wr" />
       <circle v-if="!readonly && sel?.id === p.id" :r="p.r + 0.03" class="selr" />
     </g>
-    <g v-for="l in labels" :key="'l' + l.id" class="zlabel deco" :transform="`translate(${l.x} ${l.y})`">
-      <rect :width="l.w" :height="fsL * 1.55" :rx="fsL * 0.4" />
+    <line x1="0" :y1="-.35 * u" :x2="W" :y2="-.35 * u" class="dl" />
+    <text class="dim" :transform="`translate(${W / 2} ${-0.5 * u}) scale(${u})`" text-anchor="middle">{{ num(W) }} m</text>
+    <line :x1="-.35 * u" y1="0" :x2="-.35 * u" :y2="H" class="dl" />
+    <text class="dim" :transform="`translate(${-0.5 * u} ${H / 2}) rotate(-90) scale(${u})`" text-anchor="middle">{{ num(H) }} m</text>
+    <g :transform="`translate(0 ${H + 0.45 * u}) scale(${u})`">
+      <rect :width="tramo / u" height=".12" class="sb-dark" />
+      <rect :x="tramo / u" :width="tramo / u" height=".12" class="sb-light" />
+      <text class="dim small" y=".48">0</text>
+      <text class="dim small" :x="tramo / u" y=".48" text-anchor="middle">{{ num(tramo) }}</text>
+      <text class="dim small" :x="(tramo * 2) / u" y=".48" text-anchor="middle">{{ num(tramo * 2) }} m</text>
+      <text class="dim small" :x="(tramo * 2) / u + 0.4" y=".17">Escala</text>
+    </g>
+
+    <g v-for="l in labels" :key="'l' + l.id" class="zlabel" :data-id="l.id" data-t="z" :transform="`translate(${l.x} ${l.y})`">
+      <!-- La etiqueta también elige la zona: en un bancal lleno no queda tierra que tocar. -->
+      <rect v-if="!readonly" class="toque" :x="-fsL * 0.4" :y="-fsL * 0.5" :width="l.w + fsL * 0.8" :height="fsL * 2.5" />
+      <rect class="fondo" :class="{ fuera: l.y < 0 }" :width="l.w" :height="fsL * 1.55" :rx="fsL * 0.4" />
       <text :x="l.w / 2" :y="fsL * 0.8" :style="{ fontSize: fsL + 'px' }">{{ l.t }}</text>
     </g>
     <!-- Números y nombres encima de todas las plantas, para que nunca queden tapados. -->
@@ -505,19 +520,6 @@ function onUp(e: PointerEvent) {
         </g>
         <text v-if="showNames" class="tag-name" :y="p.r + badge * 1.9" :style="{ fontSize: badge * 1.45 + 'px', strokeWidth: badge * 0.45 + 'px' }">{{ p.c.n }}{{ n > 1 ? ` × ${n}` : '' }}</text>
       </g>
-    </g>
-
-    <line x1="0" :y1="-.35 * u" :x2="W" :y2="-.35 * u" class="dl" />
-    <text class="dim" :transform="`translate(${W / 2} ${-0.5 * u}) scale(${u})`" text-anchor="middle">{{ num(W) }} m</text>
-    <line :x1="-.35 * u" y1="0" :x2="-.35 * u" :y2="H" class="dl" />
-    <text class="dim" :transform="`translate(${-0.5 * u} ${H / 2}) rotate(-90) scale(${u})`" text-anchor="middle">{{ num(H) }} m</text>
-    <g :transform="`translate(0 ${H + 0.45 * u}) scale(${u})`">
-      <rect :width="tramo / u" height=".12" class="sb-dark" />
-      <rect :x="tramo / u" :width="tramo / u" height=".12" class="sb-light" />
-      <text class="dim small" y=".48">0</text>
-      <text class="dim small" :x="tramo / u" y=".48" text-anchor="middle">{{ num(tramo) }}</text>
-      <text class="dim small" :x="(tramo * 2) / u" y=".48" text-anchor="middle">{{ num(tramo * 2) }} m</text>
-      <text class="dim small" :x="(tramo * 2) / u + 0.4" y=".17">Escala</text>
     </g>
 
     <template v-if="!readonly && selZone">
@@ -533,6 +535,8 @@ function onUp(e: PointerEvent) {
 <style scoped>
 .plan-svg { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
 .plan-svg.live { touch-action: none; }
+/* En el año el plano no se edita: deslizar hacia abajo mueve la página. */
+.plan-svg.live.fijo { touch-action: pan-y; }
 .deco, .grid { pointer-events: none; }
 .gl { stroke: rgba(23, 40, 28, 0.12); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .z { cursor: move; }
@@ -548,7 +552,10 @@ function onUp(e: PointerEvent) {
 .flo .tag-dot { fill: #c2569b; stroke: #fff; }
 .medida { dominant-baseline: central; }
 .border { fill: none; stroke: #2b3f2f; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
-.zlabel rect { fill: #14251b; fill-opacity: 0.58; }
+.zlabel .fondo { fill: #14251b; fill-opacity: 0.58; }
+.zlabel .fondo.fuera { fill: #5f6b62; fill-opacity: 1; }
+.zlabel .toque { fill: transparent; }
+.live .zlabel { cursor: pointer; }
 .zlabel text { fill: #fffdf4; font-weight: 550; text-anchor: middle; dominant-baseline: central; }
 .pl { cursor: grab; }
 .fijo .z, .fijo .shade { cursor: default; }

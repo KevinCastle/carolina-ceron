@@ -184,6 +184,80 @@ const TEX: Partial<Record<ZoneKind, Textura>> = { bancal: 'sustrato' }
 const muestra = (k: ZoneKind) =>
   k === 'sombra' || k === 'macetero' ? { background: ZK[k].sw } : { backgroundImage: `url(${textura(TEX[k] ?? (k as Textura))})`, backgroundSize: '58px', boxShadow: k === 'bancal' ? 'inset 0 0 0 3px #b98650' : undefined }
 
+// --- Pantallas chicas ------------------------------------------------------------
+// Se mide el espacio real del planificador y no la ventana, que puede llevar el menú al lado.
+
+const raiz = ref<HTMLElement | null>(null)
+const planEl = ref<HTMLElement | null>(null)
+const tira = ref<HTMLElement | null>(null)
+const ancho = ref(1500)
+const ventana = reactive({ w: window.innerWidth, h: window.innerHeight })
+/** Distancia desde arriba de la página hasta el plano: el resto de la pantalla es para él. */
+const arriba = ref(220)
+/** Paleta en fichas con categorías, en vez de la lista de escritorio. */
+const dock = computed(() => ventana.w <= 1400)
+const movil = computed(() => ancho.value < 600)
+/** El plano arriba y los paneles abajo: celular y tablet vertical. */
+const vert = computed(() => movil.value || (ancho.value <= 1000 && ventana.h > ventana.w))
+function medir() {
+  Object.assign(ventana, { w: window.innerWidth, h: window.innerHeight })
+  if (raiz.value) ancho.value = raiz.value.clientWidth
+  if (planEl.value && !amplio.value) arriba.value = Math.round(planEl.value.getBoundingClientRect().top + window.scrollY)
+}
+let medidor: ResizeObserver | null = null
+watch(raiz, (el) => {
+  medidor?.disconnect()
+  if (!el) return
+  medidor = new ResizeObserver(medir)
+  medidor.observe(el)
+})
+watch([tab, planEl], () => nextTick(medir))
+onMounted(() => window.addEventListener('resize', medir))
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', medir)
+  medidor?.disconnect()
+})
+
+/** En la paleta de fichas, "Zonas" es una categoría más. */
+const verZonas = ref(false)
+watch(loading, () => {
+  if (!dock.value) return
+  verZonas.value = !data.zones.length
+  grupo.value = 'huerto'
+})
+const categorias = computed(() => [...gruposVer.value.filter((g) => g.id !== 'todas'), gruposVer.value[0]])
+function verGrupo(id: string) {
+  verZonas.value = false
+  grupo.value = id
+}
+function buscar() {
+  // Se busca en todo el catálogo, no solo en la categoría abierta.
+  if (dock.value && q.value) verGrupo('todas')
+}
+watch([grupo, verZonas, q, luzF], () => tira.value?.scrollTo({ left: 0, top: 0 }))
+
+/** En el celular lo elegido se abre en una hoja desde abajo, para no perder de vista el plano. */
+const abierta = ref(false)
+const haySel = computed(() => !!(selPlant.value ? selDef.value : selZone.value) && (!movil.value || mode.value === 'select'))
+watch(() => sel.value?.id, () => (abierta.value = false))
+let desdeY = 0, deslizo = false
+function asaBaja(e: PointerEvent) {
+  desdeY = e.clientY
+  deslizo = false
+}
+function asaSube(e: PointerEvent) {
+  const dy = e.clientY - desdeY
+  if (Math.abs(dy) < 14) return
+  deslizo = true
+  if (dy < 0) abierta.value = true
+  else if (abierta.value) abierta.value = false
+  else sel.value = null
+}
+function asaToca() {
+  if (!deslizo) abierta.value = !abierta.value
+  deslizo = false
+}
+
 function arm(id: string) {
   if (mode.value === 'place' && armed.value === id) return done()
   armed.value = id
@@ -375,7 +449,7 @@ const siteName = computed(() => session.site?.name ?? '')
 
 <template>
   <div v-if="loading" class="page loading">Cargando…</div>
-  <div v-else class="jd" :class="'tab-' + tab">
+  <div v-else ref="raiz" class="jd" :class="['tab-' + tab, { dock, vert, movil }]">
     <header class="jd-head no-print">
       <div class="jd-title">
         <RouterLink to="/jardines" class="back">← Jardines</RouterLink>
@@ -393,8 +467,34 @@ const siteName = computed(() => session.site?.name ?? '')
     </header>
 
     <!-- ===================== Plano ===================== -->
-    <section v-if="tab === 'plano'" class="jd-plan" :class="{ amplio }">
-      <aside class="jd-pal card">
+    <section v-if="tab === 'plano'" ref="planEl" class="jd-plan" :class="{ amplio }" :style="{ '--arriba': arriba + 'px' }">
+      <!-- Paleta en fichas: tablet y celular -->
+      <aside v-if="dock" class="jd-pal jd-dock card">
+        <div class="dk-busca">
+          <input v-model="q" type="search" placeholder="Buscar planta" autocomplete="off" @input="buscar" />
+          <select v-model="luzF" aria-label="Luz"><option value="todas">Toda luz</option><option v-for="(l, k) in LUZ" :key="k" :value="k">{{ l }}</option></select>
+        </div>
+        <div class="dk-cats">
+          <button :class="{ on: verZonas }" :aria-pressed="verZonas" @click="verZonas = true">Zonas</button>
+          <button v-for="g in categorias" :key="g.id" :class="{ on: !verZonas && grupo === g.id }" :aria-pressed="!verZonas && grupo === g.id" @click="verGrupo(g.id)">{{ g.n }}</button>
+        </div>
+        <div ref="tira" class="dk-fichas">
+          <template v-if="verZonas">
+            <button v-for="k in ZONE_KINDS" :key="k" class="ficha" :class="{ on: mode === 'zone' && zoneKind === k }" @click="pickZone(k)">
+              <i class="ficha-z" :class="{ redondo: k === 'macetero' }" :style="muestra(k)" /><span>{{ ZK[k].l }}</span>
+            </button>
+          </template>
+          <template v-else>
+            <button v-for="c in palette" :key="c.id" class="ficha" :class="{ on: mode === 'place' && armed === c.id }" @click="arm(c.id)">
+              <PlantIcon :def="c" :size="46" /><span>{{ c.n }}</span>
+              <b v-if="result.counts[c.id]" class="ficha-n">{{ result.counts[c.id] }}</b>
+            </button>
+            <p v-if="!palette.length" class="muted small dk-nada">Ninguna planta coincide.</p>
+          </template>
+        </div>
+      </aside>
+
+      <aside v-else class="jd-pal card">
         <p class="jd-lbl">Zonas</p>
         <div class="chips">
           <button v-for="k in ZONE_KINDS" :key="k" class="chip" :class="{ on: mode === 'zone' && zoneKind === k }" @click="pickZone(k)">
@@ -426,19 +526,23 @@ const siteName = computed(() => session.site?.name ?? '')
 
       <div class="jd-stage card">
         <div class="jd-tools">
-          <button class="btn small" :class="{ on: mode === 'select' }" @click="done()">Mover</button>
-          <button class="btn small" :class="{ on: mode === 'zone' }" @click="pickZone(zoneKind)">Dibujar zona</button>
-          <button class="btn small" :disabled="!hist.length" @click="undo">Deshacer</button>
-          <button class="btn small" :disabled="!fut.length" @click="redo">Rehacer</button>
+          <template v-if="!vert">
+            <button class="btn small" :class="{ on: mode === 'select' }" @click="done()">Mover</button>
+            <button class="btn small" :class="{ on: mode === 'zone' }" @click="pickZone(zoneKind)">Dibujar zona</button>
+          </template>
+          <button class="btn small" :disabled="!hist.length" aria-label="Deshacer" @click="undo"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4 3.5 8l4 4M4 8h7.5a4.5 4.5 0 0 1 0 9H9" /></svg><span>Deshacer</span></button>
+          <button class="btn small" :disabled="!fut.length" aria-label="Rehacer" @click="redo"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 4 4 4-4 4M16 8H8.5a4.5 4.5 0 0 0 0 9H11" /></svg><span>Rehacer</span></button>
           <span class="sp" />
-          <template v-if="sel">
+          <template v-if="sel && !movil">
             <button class="btn small" @click="duplicateSel">Duplicar</button>
             <button class="btn small danger" @click="removeSel">Borrar</button>
           </template>
-          <button class="btn small" @click="verAno"><svg viewBox="0 0 20 20" width="11" height="11" aria-hidden="true"><path d="M5 2.5v15l12-7.5z" fill="currentColor" /></svg> Ver el año</button>
+          <button v-if="!movil" class="btn small" @click="verAno"><svg viewBox="0 0 20 20" width="11" height="11" aria-hidden="true"><path d="M5 2.5v15l12-7.5z" fill="currentColor" /></svg> Ver el año</button>
           <button class="btn small" :class="{ on: showNames }" :aria-pressed="showNames" @click="showNames = !showNames">Nombres</button>
-          <button class="btn small" @click="canvas?.fit()">Encuadrar</button>
-          <button class="btn small" :class="{ on: amplio }" :aria-pressed="amplio" @click="amplio = !amplio">{{ amplio ? 'Achicar' : 'Ampliar' }}</button>
+          <button class="btn small" aria-label="Encuadrar" title="Ver el terreno completo" @click="canvas?.fit()"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4M7.5 7.5h5v5h-5z" /></svg><span>Encuadrar</span></button>
+          <button class="btn small" :class="{ on: amplio }" :aria-pressed="amplio" :aria-label="amplio ? 'Achicar' : 'Ampliar'" :title="amplio ? 'Volver al panel' : 'Usar toda la pantalla'" @click="amplio = !amplio">
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path :d="amplio ? 'M16.5 3.5 12 8M12 4v4h4M3.5 16.5 8 12M4 12h4v4' : 'm11.5 8.5 5-5M12 3.5h4.5V8M8.5 11.5l-5 5M3.5 12v4.5H8'" /></svg><span>{{ amplio ? 'Achicar' : 'Ampliar' }}</span>
+          </button>
         </div>
         <div class="jd-canvas">
           <PlanCanvas
@@ -465,7 +569,21 @@ const siteName = computed(() => session.site?.name ?? '')
         </div>
       </div>
 
-      <aside class="jd-insp card" @focusin="onFieldFocus" @change="onFieldChange">
+      <!-- Lo elegido: al lado en pantallas grandes, en una hoja inferior en el celular -->
+      <aside v-if="haySel" class="jd-insp card" :class="{ hoja: movil, abierta }" @focusin="onFieldFocus" @change="onFieldChange">
+        <div v-if="movil" class="hoja-top" @pointerdown="asaBaja" @pointerup="asaSube">
+          <button class="hoja-asa" :aria-expanded="abierta" @click="asaToca">
+            <PlantIcon v-if="selDef" :key="selDef.id" :def="selDef" :size="44" ya />
+            <i v-else-if="selZone" class="ficha-z" :class="{ redondo: selZone.redondo }" :style="muestra(selZone.k)" />
+            <span class="hoja-n"><b>{{ selDef ? selDef.n : ZK[selZone!.k].n }}</b>
+              <small>{{ abierta ? 'Bajar' : selDef ? 'Ver ficha' : conPlantas(selZone!.k) ? 'Llenar y medidas' : 'Ver medidas' }}
+                <svg class="ic" :class="{ abajo: abierta }" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 12.5 5-5 5 5" /></svg></small></span>
+          </button>
+          <button class="btn small" @click="duplicateSel">Duplicar</button>
+          <button class="btn small danger" @click="removeSel">Borrar</button>
+          <button class="icon-btn" aria-label="Cerrar" @click="sel = null">×</button>
+        </div>
+        <div v-show="!movil || abierta" class="insp-cuerpo">
         <template v-if="selPlant && selDef">
           <PlantaFicha :def="selDef" />
           <label class="field compact" style="margin-top: 0.875rem"><span class="label">Cambiar esta por</span>
@@ -474,7 +592,7 @@ const siteName = computed(() => session.site?.name ?? '')
           <label v-if="result.counts[selDef.id] > 1" class="field compact"><span class="label">Cambiar las {{ result.counts[selDef.id] }} por</span>
             <select :value="selDef.id" @change.stop="cambiarTodas(selDef.id, ($event.target as HTMLSelectElement).value)"><option v-for="c in settings.plants" :key="c.id" :value="c.id">{{ c.n }}</option></select>
           </label>
-          <div class="jd-row">
+          <div v-if="!movil" class="jd-row">
             <button class="btn small" @click="duplicateSel">Duplicar</button>
             <button class="btn small danger" @click="removeSel">Borrar</button>
             <button class="btn small ghost" @click="sel = null">Cerrar</button>
@@ -495,8 +613,10 @@ const siteName = computed(() => session.site?.name ?? '')
           @duplicar="duplicateSel"
           @cerrar="sel = null"
         />
+        </div>
+      </aside>
 
-        <template v-else>
+      <aside v-if="movil ? !amplio : !haySel" class="jd-insp card" @focusin="onFieldFocus" @change="onFieldChange">
           <p class="jd-lbl">Proyecto</p>
           <label class="field compact"><span class="label">Cliente</span><input v-model="data.cliente" /></label>
           <label class="field compact"><span class="label">Dirección</span><input v-model="data.dir" /></label>
@@ -533,7 +653,6 @@ const siteName = computed(() => session.site?.name ?? '')
           <div class="jd-row jd-danger">
             <button class="as-link small danger" @click="removeProject">Eliminar proyecto</button>
           </div>
-        </template>
       </aside>
     </section>
 
@@ -636,7 +755,7 @@ const siteName = computed(() => session.site?.name ?? '')
 .jd-save.error, .jd-save.conflict { color: var(--danger); font-weight: 600; }
 
 .jd-plan { display: grid; grid-template-columns: 236px minmax(0, 1fr) 296px; gap: 0.75rem; height: max(540px, calc(100vh - 10rem)); }
-.jd-pal, .jd-insp { overflow-y: auto; padding: 1rem; }
+.jd-pal, .jd-insp { position: relative; overflow-y: auto; padding: 1rem; }
 .jd-plan.amplio { position: fixed; inset: 0; z-index: 40; height: auto; padding: 0.625rem; background: var(--bg); }
 .filtros { display: grid; grid-template-columns: 1.3fr 1fr; gap: 0.375rem; margin-top: 0.5rem; }
 .filtros select { min-height: 38px; padding: 0 0.5rem; font-size: 0.875rem; }
@@ -663,7 +782,7 @@ const siteName = computed(() => session.site?.name ?? '')
 .jd-tools .sp { flex: 1; }
 .btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .jd-canvas { position: relative; flex: 1; min-height: 0; background: #f7f8f1; }
-.jd-hint { position: absolute; top: 0.75rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 0.75rem; max-width: calc(100% - 1.5rem); padding: 0.375rem 0.375rem 0.375rem 1rem; border-radius: 999px; background: #17321f; color: #f1f4e8; box-shadow: 0 6px 20px rgb(0 0 0 / 0.2); font-size: 0.95rem; }
+.jd-hint { position: absolute; top: 0.75rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 0.75rem; width: max-content; max-width: calc(100% - 1.5rem); padding: 0.375rem 0.375rem 0.375rem 1rem; border-radius: 999px; background: #17321f; color: #f1f4e8; box-shadow: 0 6px 20px rgb(0 0 0 / 0.2); font-size: 0.95rem; }
 .jd-hint .btn { background: #d6ee6e; border-color: #d6ee6e; color: #17321f; }
 
 .jd-h { font-size: 1.4rem; }
@@ -686,40 +805,103 @@ const siteName = computed(() => session.site?.name ?? '')
 .jd-side h2 { font-size: 1rem; }
 .xrow { display: grid; grid-template-columns: minmax(0, 1fr) 100px 34px; gap: 0.375rem; align-items: center; }
 
-/* Pantallas medianas (laptop, iPad horizontal): plantas y detalle apilados a la derecha. */
-@media (max-width: 1400px) {
-  .jd-plan { grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
-  .jd-stage { grid-column: 1; grid-row: 1 / 3; }
-  .jd-pal { grid-column: 2; grid-row: 1; }
-  .jd-insp { grid-column: 2; grid-row: 2; }
-  /* Tres columnas que se ajustan al nombre más largo de cada una: ningún texto se sale. */
-  .jd-pal .chips { display: grid; grid-template-columns: repeat(3, auto); gap: 0.25rem; }
-  .jd-pal .chip { min-height: 32px; padding: 0 0.3rem 0 0.25rem; gap: 0.25rem; border-radius: 9px; font-size: 0.78rem; white-space: nowrap; }
-  .jd-pal .chip i { width: 16px; height: 16px; }
-}
+.ic { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.jd:not(.dock) .jd-tools .ic { display: none; }
+.dock .jd-tools .ic + span { display: none; }
+.dock .jd-tools .btn { min-height: 38px; }
+.dock .jd-tools .btn:has(.ic) { width: 40px; padding: 0; }
+
+/* Paleta en fichas */
+.jd-dock { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; overflow: hidden; }
+.dk-busca { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.375rem; }
+.dk-busca input, .dk-busca select { min-height: 40px; padding: 0 0.625rem; font-size: 1rem; }
+.dk-busca select { width: 6.5rem; }
+.dk-cats { flex: none; display: flex; gap: 0.25rem; margin: 0 -0.75rem; padding: 0 0.75rem; overflow-x: auto; scrollbar-width: none; }
+.dk-cats button { flex: none; min-height: 36px; padding: 0 0.75rem; border: 0; border-radius: 999px; background: var(--bg); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 550; white-space: nowrap; cursor: pointer; }
+.dk-cats button.on { background: var(--accent); color: var(--accent-ink); }
+.dk-fichas { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); align-content: start; gap: 0.25rem; margin: 0 -0.375rem -0.75rem; padding: 0 0.375rem 0.75rem; overflow-y: auto; overscroll-behavior: contain; }
+.ficha { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-width: 0; min-height: 88px; padding: 0.375rem 0.25rem; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.ficha > span:not(.plant-icon) { flex: none; display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 0.78rem; line-height: 1.15; text-align: center; overflow-wrap: break-word; }
+.ficha.on { background: var(--accent-soft); border-color: var(--accent); }
+.ficha-z { flex: none; display: block; width: 46px; height: 46px; border-radius: 10px; background-position: center; }
+.ficha-z.redondo { border-radius: 50%; }
+.ficha .ficha-z.redondo { box-shadow: inset 0 0 0 5px #c56a45, inset 0 0 0 30px #4b3527; }
+.ficha-n { position: absolute; top: 2px; right: 4px; min-width: 20px; padding: 0 5px; border-radius: 999px; background: #17321f; color: #fff; font-size: 0.7rem; line-height: 20px; text-align: center; }
+.dk-nada { grid-column: 1 / -1; margin: 0.5rem; white-space: nowrap; }
+@media (hover: hover) { .ficha:not(.on):hover { background: var(--bg); } }
+
+/* Laptop y tablet horizontal: plantas y detalle apilados a la derecha. */
+.dock .jd-plan { grid-template-columns: minmax(0, 1fr) 296px; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.dock .jd-stage { grid-column: 1; grid-row: 1 / 3; }
+.dock .jd-pal { grid-column: 2; grid-row: 1; }
+.dock .jd-insp { grid-column: 2; grid-row: 2; }
+
+/* Tablet vertical: todo en una pantalla, con el plano arriba y los dos paneles debajo. */
+.vert .jd-plan { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(280px, 36%); height: max(700px, calc(100svh - var(--arriba) - 1rem)); }
+.vert .jd-stage { grid-column: 1 / -1; grid-row: 1; }
+.vert .jd-pal { grid-column: 1; grid-row: 2; }
+.vert .jd-insp { grid-column: 2; grid-row: 2; }
+.jd-plan.amplio { height: auto !important; }
+
+/* Celular: plano y tira de plantas en la primera pantalla; el proyecto, más abajo. */
+.movil .jd-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.75rem; margin-bottom: 0.75rem; }
+.movil .jd-title { display: contents; }
+.movil .jd-title .back { grid-area: 1 / 1; align-self: center; margin: 0; }
+.movil .jd-title h1 { grid-area: 2 / 1 / 3 / 3; font-size: 1.5rem; }
+.movil .jd-meta { grid-area: 1 / 2; flex-direction: row-reverse; gap: 0.5rem; }
+.movil .jd-status { min-height: 38px; }
+.movil .jd-tabs { grid-area: 3 / 1 / 4 / 3; margin-top: 0.25rem; }
+.movil .jd-tabs button { flex: 1 1 auto; padding: 0 0.375rem; font-size: 0.92rem; white-space: nowrap; }
+.movil .jd-plan { display: flex; flex-direction: column; height: auto; }
+.movil .jd-stage { order: -1; flex: none; height: max(300px, calc(100svh - var(--arriba) - 224px - 1.5rem)); }
+.movil .jd-pal { flex: none; }
+.movil .jd-insp:not(.hoja) { overflow: visible; }
+.movil .jd-plan.amplio { padding: 0; gap: 0; }
+.movil .amplio .jd-stage { flex: 1; height: auto; border: 0; border-radius: 0; }
+.movil .amplio .jd-pal { border-width: 1px 0 0; border-radius: 0; padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+.movil .dk-fichas { flex: none; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 76px; margin: 0 -0.75rem; padding: 0 0.75rem; overflow: auto hidden; scrollbar-width: none; }
+
+.hoja { position: fixed; inset: auto 0 0; z-index: 35; display: flex; flex-direction: column; max-height: 60svh; padding: 0 0 env(safe-area-inset-bottom); overflow: hidden; border-width: 1px 0 0; border-radius: 18px 18px 0 0; box-shadow: 0 -10px 32px rgb(15 40 25 / 0.22); animation: hoja 0.22s ease-out; }
+@keyframes hoja { from { transform: translateY(100%); } }
+.hoja-top { position: relative; flex: none; display: flex; align-items: center; gap: 0.375rem; padding: 1.125rem 0.5rem 0.75rem 1rem; touch-action: none; }
+.hoja-top::before { content: ''; position: absolute; top: 7px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--line-strong); opacity: 0.6; }
+.hoja-asa { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.625rem; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.hoja-asa .ficha-z { width: 40px; height: 40px; }
+.hoja-n { min-width: 0; }
+.hoja-n b { display: block; overflow: hidden; font-size: 1.05rem; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.hoja-n small { white-space: nowrap; display: flex; align-items: center; gap: 0.125rem; color: var(--accent); font-size: 0.8rem; line-height: 1.25; }
+.hoja-n .ic { width: 14px; height: 14px; }
+.hoja-n .abajo { transform: rotate(180deg); }
+.hoja .insp-cuerpo { overflow-y: auto; overscroll-behavior: contain; padding: 0.25rem 1rem 1.25rem; }
+/* El nombre y los botones ya están en la cabecera de la hoja. */
+.hoja :deep(.fi-dib), .hoja :deep(.fi h2), .hoja :deep(.zp-top h2), .hoja :deep(.acc) { display: none; }
+.hoja :deep(.fi-top) { grid-template-columns: 1fr; }
+.hoja :deep(.usos) { grid-template-columns: 1fr 1fr; column-gap: 0.75rem; }
+.hoja :deep(.usos li) { grid-template-columns: 22px minmax(0, 1fr) auto 26px; gap: 0.25rem; min-height: 38px; font-size: 0.85rem; line-height: 1.1; }
+
 @media (max-width: 900px) {
-  .jd-plan { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: none; height: auto; }
-  .jd-pal, .jd-insp { grid-column: auto; grid-row: auto; }
-  .jd-stage { grid-column: 1 / -1; grid-row: auto; order: -1; height: 60svh; min-height: 380px; position: sticky; top: 0; z-index: 5; }
-  .jd-pal, .jd-insp { overflow: visible; }
-  .jd-bud { grid-template-columns: minmax(0, 1fr); }
-  .jd-side { position: static; }
+  .jd-bud { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  /* Enviar va primero: el documento es largo. */
+  .jd-side { display: contents; }
+  .jd-side > :first-child { order: -1; }
 }
-@media (max-width: 760px) {
-  .jd-tabs { order: 3; width: 100%; }
-  .jd-tabs button { flex: 1 1 auto; padding: 0 0.375rem; font-size: 0.92rem; white-space: nowrap; }
-  .jd-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .jd-tools .btn { flex: none; }
-  .jd-plan.amplio { overflow-y: auto; }
-  .jd-plan.amplio .jd-stage { top: 0; height: 68svh; }
-  .jd-stage { top: 49px; height: 55svh; min-height: 330px; }
-}
-@media (max-width: 600px) {
-  .jd-plan { grid-template-columns: minmax(0, 1fr); }
-}
+@media (prefers-reduced-motion: reduce) { .hoja { animation: none; } }
 </style>
 
 <style>
+/* En tablet el menú del panel se recoge mientras se trabaja en un jardín, igual que en el celular. */
+@media (min-width: 761px) and (max-width: 1024px) {
+  body:has(.jd) .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  body:has(.jd) .topbar { display: flex; align-items: center; gap: 0.5rem; position: sticky; top: 0; z-index: 30; padding: 0.375rem 1rem; background: var(--deep); }
+  body:has(.jd) .topbar .icon-btn { width: 44px; height: 44px; color: #fff; }
+  body:has(.jd) .topbar .brand { font-size: 1.1rem; --atilio-line: var(--deep-ink); }
+  body:has(.jd) .topbar .brand-mark { width: 32px; height: 36px; }
+  body:has(.jd) .sidebar { display: none; }
+  body:has(.jd) .menu-open .sidebar, body:has(.jd) .menu-open.shell .sidebar { display: flex; position: fixed; inset: 56px auto 0 0; z-index: 46; width: 280px; height: auto; box-shadow: 0 10px 40px rgb(0 0 0 / 0.3); }
+  body:has(.jd) .brand-side { display: none; }
+  body:has(.jd) .main { padding: 1.25rem 1.5rem 2rem; }
+  body:has(.jd.tab-plano) .main { padding-bottom: 1rem; }
+}
 /* El PDF es la impresión del presupuesto: se oculta todo el panel menos el documento. */
 @media print {
   @page { margin: 14mm; }

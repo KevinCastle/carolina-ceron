@@ -155,10 +155,10 @@ watch(() => props.data.plants.length, () => (sel.value = null))
       </div>
 
       <div v-if="filas.length" class="an-tabla card">
+        <div class="an-cab">
+          <span class="an-leg"><template v-for="e in etapasUsadas" :key="e"><i :style="{ background: ETAPA[e].col }" />{{ ETAPA[e].corto }}</template></span>
+        </div>
         <div ref="marco" class="an-esc">
-          <div class="an-cab">
-            <span class="an-leg"><template v-for="e in etapasUsadas" :key="e"><i :style="{ background: ETAPA[e].col }" />{{ ETAPA[e].corto }}</template></span>
-          </div>
           <div class="an-grid">
             <div class="an-nom an-h" />
             <div
@@ -263,7 +263,7 @@ watch(() => props.data.plants.length, () => (sel.value = null))
 .an-ley .v { border: 1.5px dashed #a08f68; }
 
 .an-tabla { padding: 0.75rem 0.875rem 0.875rem; }
-.an-esc { overflow-x: auto; }
+.an-esc { overflow-x: auto; padding-top: 0.5rem; }
 .an-cab { margin-bottom: 0.5rem; }
 .an-leg { display: flex; flex-wrap: wrap; align-items: center; font-size: 0.78rem; color: var(--muted); }
 .an-leg i { width: 14px; height: 8px; margin: 0 0.375rem 0 0.875rem; border-radius: 3px; }
@@ -310,9 +310,10 @@ watch(() => props.data.plants.length, () => (sel.value = null))
   .an-grid { grid-template-columns: 7rem minmax(0, 1fr); min-width: calc(7rem + 400px); }
   .an-sobre { left: 7rem; }
   .an-fecha { flex-direction: column; gap: 0; }
-  .an-fecha b { font-size: 1.1rem; }
+  .an-fecha b { font-size: 1rem; white-space: nowrap; }
   .an-ley { left: 0.5rem; right: 0.5rem; justify-content: center; }
   .an-lienzo { height: 330px; }
-  .an-ctl { gap: 0.75rem; }
+  .an-ctl { gap: 0.5rem; }
+  .an-ctl .btn { padding: 0 0.75rem; }
 }
 </style>
