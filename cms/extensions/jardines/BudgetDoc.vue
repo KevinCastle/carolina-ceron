@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { money, num, type Calc, type ProjectData, type Settings, type ShopRow } from './shared.ts'
+import { money, num, proporcionPlano, type Calc, type ProjectData, type Settings, type ShopRow } from './shared.ts'
 import PlanCanvas from './PlanCanvas.vue'
 import PlantIcon from './PlantIcon.vue'
 
@@ -32,7 +32,7 @@ function onPrice(r: ShopRow, e: Event) {
       </p>
     </header>
 
-    <div class="doc-plan" :style="{ aspectRatio: `${data.w + 2.6} / ${data.h + 2.6}` }"><PlanCanvas :data="data" :settings="settings" readonly /></div>
+    <div class="doc-plan" :style="{ aspectRatio: proporcionPlano(data) }"><PlanCanvas :data="data" :settings="settings" readonly /></div>
     <p class="legend">
       <span v-for="r in calc.plantRows" :key="r.id"><b class="code">{{ r.code }}</b><PlantIcon v-if="r.def" :def="r.def" :size="22" />{{ r.n }} × {{ r.q }}</span>
     </p>
@@ -64,13 +64,13 @@ function onPrice(r: ShopRow, e: Event) {
         <thead><tr><th>Ítem</th><th class="r">Cantidad</th><th>Presentación</th><th class="r">Precio ref.</th><th class="r">Subtotal</th></tr></thead>
         <tbody>
           <tr v-for="r in shop" :key="r.kind + r.id">
-            <td data-l="">
+            <td>
               <b v-if="r.code" class="code">{{ r.code }}</b>{{ r.n }}
               <small v-if="r.sci"><i>{{ r.sci }}</i></small>
             </td>
-            <td class="r" data-l="Cantidad">{{ qty(r) }}</td>
-            <td data-l="Presentación">{{ r.pres }}</td>
-            <td class="r" data-l="Precio ref.">
+            <td class="r">{{ qty(r) }}</td>
+            <td>{{ r.pres }}</td>
+            <td class="r">
               <input
                 class="pin no-print"
                 type="number"
@@ -83,11 +83,11 @@ function onPrice(r: ShopRow, e: Event) {
               />
               <span class="only-print">{{ r.precio != null ? money(r.precio) : '—' }}</span>
             </td>
-            <td class="r" data-l="Subtotal">{{ r.sub != null ? money(r.sub) : '—' }}</td>
+            <td class="r">{{ r.sub != null ? money(r.sub) : '—' }}</td>
           </tr>
         </tbody>
         <tfoot>
-          <tr class="tot"><td colspan="4">Total estimado de compras</td><td class="r">{{ money(calc.known) }}</td></tr>
+          <tr class="tot"><td colspan="4">Total estimado de compras</td><td class="r">{{ calc.known ? money(calc.known) : '—' }}</td></tr>
           <tr v-if="calc.missing" class="soft warn">
             <td colspan="5">{{ calc.missing }} {{ calc.missing === 1 ? 'ítem' : 'ítems' }} sin precio de referencia: el total real será mayor.</td>
           </tr>
@@ -127,11 +127,24 @@ tfoot td { border: 0; font-weight: 600; }
 .cond { margin: 1.5rem 0 0; font-size: 0.875rem; color: #4c5a4e; white-space: pre-line; }
 @media (max-width: 600px) {
   .doc-who { text-align: left; }
+  .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem 0.5rem; }
+  .legend span { min-width: 0; white-space: normal; line-height: 1.15; }
+  /* Cada compra en dos líneas: qué y cuánto a la izquierda, plata a la derecha. */
   .shop thead { display: none; }
-  .shop tbody tr { display: grid; padding: 0.5rem 0; border-bottom: 1px solid #eef1e7; }
-  .shop tbody td { display: flex; justify-content: space-between; gap: 0.75rem; border: 0; padding: 0.15rem 0; }
-  .shop tbody td::before { content: attr(data-l); color: #66706b; }
-  .shop tbody td:first-child { display: block; }
+  .shop, .shop tbody { display: block; }
+  .shop tfoot, .shop tfoot tr { display: flex; flex-wrap: wrap; justify-content: space-between; width: 100%; }
+  .shop tfoot td:first-child { flex: 1; }
+  .shop tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.125rem 0.375rem; padding: 0.5rem 0; border-bottom: 1px solid #eef1e7; }
+  .shop tbody td { padding: 0; border: 0; }
+  .shop tbody td:nth-child(1) { grid-area: 1 / 1 / 2 / 3; font-weight: 550; }
+  .shop tbody td:nth-child(1) small { display: none; }
+  .shop tbody td:nth-child(2) { grid-area: 2 / 1; }
+  .shop tbody td:nth-child(3) { grid-area: 2 / 2; }
+  .shop tbody td:nth-child(3)::before { content: '· '; }
+  .shop tbody td:nth-child(4) { grid-area: 1 / 3; }
+  .shop tbody td:nth-child(5) { grid-area: 2 / 3; padding-right: 0.5rem; }
+  .shop tbody td:nth-child(n + 2):not(:nth-child(4)) { color: #66706b; font-size: 0.875rem; }
+  .shop .pin { width: 7.25rem; min-height: 38px; font-size: 1rem; }
 }
 @media print {
   .doc { border: 0; box-shadow: none; padding: 0; }
@@ -139,5 +152,8 @@ tfoot td { border: 0; font-weight: 600; }
   .only-print { display: inline; }
   .doc-plan, .legend svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   tr { break-inside: avoid; }
+  /* El total va una sola vez, al final, y no al pie de cada página. */
+  tfoot { display: table-row-group; }
+  h2 { break-after: avoid; }
 }
 </style>

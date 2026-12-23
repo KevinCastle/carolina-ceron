@@ -4,10 +4,14 @@ Panel donde Caro edita los textos y fotos del sitio y arma los presupuestos de j
 [Atril](https://github.com/KevinCastle/atril-cms) como paquete; aquí está solo lo propio de este sitio:
 
 - `atril.config.ts`: qué contenido se puede editar.
-- `extensions/`: el planificador de jardines (plano, catálogo y presupuesto).
+- `extensions/`: el planificador de jardines (plano, año, presupuesto, pauta de cuidado y catálogo).
   - `api.ts` monta sus rutas en `/api/admin/jardines`.
   - `panel.ts` agrega "Trabajo → Jardines" al menú.
-  - El código está en `jardines/`.
+  - El código está en `jardines/`. Lo que usa de Atril pasa por `host.ts` y `host-api.ts`: para llevarlo a su
+    propia app se reemplazan esos dos archivos.
+  - `plantas.ts` es el catálogo inicial. Al sumar plantas o datos hay que subir `CATALOGO_V` en `shared.ts`: así
+    llegan al catálogo guardado de Caro sin tocar lo que ya cambió.
+  - `calendario.ts` decide cómo está cada planta en cada fecha; `glyphs.ts` y `texturas.ts` la dibujan.
 - `migrations/`: las tablas del planificador. Se aplican junto con las de Atril.
 - `wrangler.jsonc`: nombres e ids de Cloudflare (Worker, D1, R2, KV).
 - `seed.ts`: carga en una base vacía la copia de lo publicado (`../src/content/atril.json`).
