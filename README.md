@@ -18,7 +18,7 @@ Caro edita el contenido en su panel ([Atril](https://github.com/KevinCastle/atri
 Ver `cms/README.md` para levantarlo y desplegarlo.
 
 - Todo lo que se ve en la página se edita en el panel. `src/lib/content.ts` → `getContent(locale)`
-  es el único punto de lectura: con `ATRIL_URL` (por ejemplo `https://cms.carolinaceron.cl`) trae
+  es el único punto de lectura: con `ATRIL_URL` (por ejemplo `https://atril.carolinaceron.cl`) trae
   lo publicado; sin ella usa `src/content/atril.json`, una copia de lo publicado.
   Si Atril no responde, el build falla y queda en línea la versión anterior.
 - `npm run contenido` actualiza esa copia desde el panel. No se edita a mano. El CMS la usa

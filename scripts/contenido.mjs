@@ -5,7 +5,7 @@
 // `npm run contenido` (o ATRIL_URL=http://localhost:8787 npm run contenido para el CMS local).
 import { writeFile } from 'node:fs/promises';
 
-const base = (process.env.ATRIL_URL || 'https://cms.carolinaceron.cl').replace(/\/$/, '');
+const base = (process.env.ATRIL_URL || 'https://atril.carolinaceron.cl').replace(/\/$/, '');
 const SINGLES = ['portada', 'secciones', 'plano', 'proceso', 'sobre_mi', 'contacto', 'datos_sitio', 'marca'];
 const LISTS = ['servicios', 'trabajos'];
 

@@ -31,8 +31,9 @@ Al editar algo en `extensions/`, el panel se recompila solo.
 
 ## Producción
 
-Ya está desplegado en `https://cms.carolinaceron.cl` (la dirección workers.dev está apagada), con el secreto
-`DEPLOY_HOOK_URL` apuntando al deploy hook de Pages.
+Ya está desplegado en `https://atril.carolinaceron.cl` (la dirección workers.dev está apagada), con el secreto
+`DEPLOY_HOOK_URL` apuntando al deploy hook de Pages. La dirección anterior, `https://cms.carolinaceron.cl`,
+sigue activa para los enlaces guardados y los asistentes conectados antes del cambio.
 
 - Publicar cambios: `pnpm run deploy`. Lleva `run`, porque `pnpm deploy` es otro comando.
 - Actualizar Atril: `pnpm update atril` y luego `pnpm run deploy`.

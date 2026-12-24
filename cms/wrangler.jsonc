@@ -11,8 +11,13 @@
   // Impide que la verificación de asistentes (Client ID Metadata Documents) llegue a redes internas.
   "compatibility_flags": ["global_fetch_strictly_public"],
   // Cloudflare crea el registro DNS y el certificado del subdominio al desplegar.
-  "routes": [{ "pattern": "cms.carolinaceron.cl", "custom_domain": true }],
-  // Sin dirección workers.dev: todo pasa por cms.carolinaceron.cl y sus reglas de seguridad.
+  // atril. es la dirección del panel; cms. es la anterior y sigue activa por los enlaces, las fotos
+  // y los asistentes que ya la usan.
+  "routes": [
+    { "pattern": "atril.carolinaceron.cl", "custom_domain": true },
+    { "pattern": "cms.carolinaceron.cl", "custom_domain": true }
+  ],
+  // Sin dirección workers.dev: todo pasa por carolinaceron.cl y sus reglas de seguridad.
   "workers_dev": false,
   "assets": {
     "directory": ".atril/admin",

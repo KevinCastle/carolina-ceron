@@ -10,7 +10,7 @@ export type Locale = keyof typeof locales;
  * Contenido del sitio.
  *
  * Todo lo que Caro ve en la página se edita en el panel (Atril). Con ATRIL_URL definido (por
- * ejemplo https://cms.carolinaceron.cl) se lee lo publicado ahí; sin ATRIL_URL se usa
+ * ejemplo https://atril.carolinaceron.cl) se lee lo publicado ahí; sin ATRIL_URL se usa
  * src/content/atril.json, una copia de lo publicado que se actualiza con `npm run contenido`.
  * src/i18n/es.json aporta solo los textos de interfaz (menú, "desliza →", "Antes / Después"…).
  *
